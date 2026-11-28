@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OLX Flip: вигідні комплектуючі</title>
+<style>
+  :root { --g:#1a8f5c; --g2:#23a26d; --bg:#f6f7f9; --line:#e3e6ea; --mut:#667; --warn:#b4571c; --red:#b03a2e; }
+  * { box-sizing: border-box; }
+  body { font-family: Segoe UI, system-ui, sans-serif; margin: 0; background: var(--bg); color: #1b1f24; }
+  .wrap { max-width: 1440px; margin: 0 auto; padding: 20px 24px 60px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .sub { color: var(--mut); font-size: 13px; line-height: 1.5; }
+  .kpis { display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0 6px; }
+  .kpi { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px; min-width: 150px; }
+  .kpi b { display: block; font-size: 20px; font-variant-numeric: tabular-nums; }
+  .kpi span { font-size: 12px; color: var(--mut); }
+  .tabs { display: flex; gap: 6px; margin: 16px 0 0; border-bottom: 1px solid var(--line); }
+  .tab { padding: 8px 14px; border: 1px solid transparent; border-bottom: none; border-radius: 8px 8px 0 0; cursor: pointer; font-weight: 600; color: var(--mut); background: none; font: inherit; }
+  .tab.on { background: #fff; border-color: var(--line); color: #1b1f24; margin-bottom: -1px; }
+  .bar { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 10px 0; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; border-bottom: 1px solid var(--line); font-size: 13px; }
+  .bar input[type=search], .bar select, .bar input[type=number] { font: inherit; padding: 5px 8px; border: 1px solid #cfd4da; border-radius: 6px; background: #fff; }
+  .bar input[type=search] { width: 200px; }
+  .bar input[type=number] { width: 80px; }
+  .bar label { display: inline-flex; gap: 5px; align-items: center; cursor: pointer; white-space: nowrap; }
+  h2 { font-size: 17px; margin: 26px 0 8px; }
+  .stat { color: var(--mut); font-size: 13px; font-weight: 400; }
+  .up { color: var(--red); } .down { color: var(--g); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 12px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
+  .card.flip { border: 2px solid var(--g2); }
+  .card.bought { opacity: .55; }
+  .card a.img { display: block; position: relative; }
+  .card img { width: 100%; height: 165px; object-fit: cover; background: #eee; display: block; }
+  .badge { position: absolute; top: 8px; left: 8px; background: var(--g2); color: #fff; border-radius: 4px; padding: 1px 7px; font-size: 11px; font-weight: 600; }
+  .badge.b2 { left: auto; right: 8px; background: #1b1f24; }
+  .b { padding: 10px 12px; display: flex; flex-direction: column; gap: 3px; flex: 1; }
+  .it { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #556; }
+  .t { font-weight: 600; font-size: 14px; line-height: 1.3; color: inherit; text-decoration: none; }
+  .t:hover { text-decoration: underline; }
+  .p { font-size: 18px; font-weight: 700; }
+  .p small { font-weight: 400; font-size: 12px; color: var(--mut); margin-left: 4px; }
+  .pr { font-weight: 700; font-size: 14px; } .pos { color: var(--g); } .neg { color: var(--red); }
+  .m { color: var(--mut); font-size: 12px; } .w { color: var(--warn); font-size: 12px; }
+  .acts { display: flex; gap: 6px; padding: 0 12px 12px; }
+  button.a { flex: 1; font: inherit; font-size: 12px; padding: 6px 4px; border-radius: 6px; border: 1px solid #cfd4da; background: #fff; cursor: pointer; }
+  button.a:hover { border-color: var(--g2); }
+  button.a.pri { background: var(--g2); border-color: var(--g2); color: #fff; font-weight: 600; }
+  button.a.x { flex: 0 0 34px; }
+  .none { color: #889; font-size: 14px; margin: 18px 0; }
+  .empty { color: var(--mut); font-size: 13px; margin-top: 30px; line-height: 1.6; }
+  table { border-collapse: collapse; width: 100%; background: #fff; border: 1px solid var(--line); font-size: 13px; }
+  th, td { padding: 7px 10px; border-bottom: 1px solid #eef0f2; text-align: left; vertical-align: middle; }
+  th { font-size: 12px; color: var(--mut); font-weight: 600; background: #fafbfc; }
+  td.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td a { color: inherit; }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; background: #eef0f2; }
+  .pill.sold { background: #dcf3e7; color: var(--g); }
+  .row-acts { white-space: nowrap; }
+  .row-acts button { font: inherit; font-size: 12px; padding: 3px 8px; border-radius: 6px; border: 1px solid #cfd4da; background: #fff; cursor: pointer; margin-left: 4px; }
+  body:not(.mode-feed) .feed-only, body.mode-feed .deals-only { display: none; }
+  .time { font-weight: 600; color: #1b1f24; }
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #1b1f24; color: #fff; padding: 10px 16px; border-radius: 8px; font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; max-width: 90vw; }
+  .toast.on { opacity: 1; }
+  .help { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; font-size: 13px; line-height: 1.6; margin-top: 18px; }
+  .help b { color: #1b1f24; }
+  .ledger-head { display: flex; justify-content: space-between; align-items: center; margin: 18px 0 10px; gap: 10px; flex-wrap: wrap; }
+  .ledger-head button { font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 6px; border: 1px solid #cfd4da; background: #fff; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Вигідні оголошення на OLX</h1>
+  <div class="sub" id="sub"></div>
+  <div class="kpis" id="kpis"></div>
+
+  <div class="tabs">
+    <button class="tab on" data-tab="feed">Нові оголошення <span id="feedCount"></span></button>
+    <button class="tab" data-tab="list">Вигідні</button>
+    <button class="tab" data-tab="pcs">Розбір ПК <span id="pcCount"></span></button>
+    <button class="tab" data-tab="ledger">Мої угоди <span id="ledgerCount"></span></button>
+    <button class="tab" data-tab="market">Ринок</button>
+  </div>
+
+  <section id="tab-list">
+    <div class="bar">
+      <input type="search" id="q" placeholder="Пошук: 1080, Asus, Київ...">
+      <select id="cat"><option value="">Усі категорії</option></select>
+      <select id="sort">
+        <option value="score">Найкращі: прибуток × швидкість продажу</option>
+        <option value="group">За позиціями</option>
+        <option value="new">Найновіші</option>
+        <option value="old">Найстаріші</option>
+        <option value="profit">Найбільший прибуток</option>
+        <option value="roi">Найбільший ROI</option>
+        <option value="discount">Найбільша знижка від ринку</option>
+        <option value="cheap">Найдешевші</option>
+        <option value="expensive">Найдорожчі</option>
+      </select>
+      <label class="feed-only">За останні <select id="hours">
+        <option value="1">1 год</option><option value="3">3 год</option><option value="6">6 год</option>
+        <option value="12">12 год</option><option value="24">24 год</option><option value="48">48 год</option>
+      </select></label>
+      <label>Бюджет до <input type="number" id="budget" step="500"> грн</label>
+      <label>Прибуток від <input type="number" id="minp" step="100"> грн</label>
+      <label class="deals-only"><input type="checkbox" id="onlyFlip" checked> лише кандидати</label>
+      <label class="feed-only"><input type="checkbox" id="feedProfit"> лише з прибутком</label>
+      <label><input type="checkbox" id="onlyNew"> лише нові</label>
+      <label><input type="checkbox" id="onlyDelivery"> OLX доставка</label>
+      <label><input type="checkbox" id="showHidden"> показати сховані</label>
+    </div>
+    <div id="feedInfo" class="sub" style="margin-top:12px"></div>
+    <div id="list"></div>
+  </section>
+
+  <section id="tab-pcs" hidden>
+    <div class="help" style="margin-top:14px">
+      <b>Розбір ПК.</b> Готові комп'ютери, які дешевші за суму своїх деталей. Скрипт знаходить відеокарту і процесор у назві чи описі,
+      оцінює їх за реалістичною ціною продажу і додає <span id="restV"></span> грн за решту (пам'ять, SSD, блок живлення, плата, корпус).
+      Перед покупкою уточніть у продавця точну конфігурацію: відеокарта, процесор, обсяг пам'яті, модель БЖ.
+      Деталі продавайте окремо, решту можна продати як «ПК без відеокарти».
+    </div>
+    <div class="bar" style="position:static">
+      <label><input type="checkbox" id="pcOnlyFlip" checked> лише вигідні</label>
+      <label><input type="checkbox" id="pcOnlyTitle"> відеокарта вказана в назві</label>
+    </div>
+    <div id="pcs"></div>
+  </section>
+
+  <section id="tab-ledger" hidden>
+    <div class="ledger-head">
+      <div class="kpis" id="ledgerKpis" style="margin:0"></div>
+      <div><button id="addManual">+ Додати вручну</button> <button id="exportCsv">Експорт CSV</button></div>
+    </div>
+    <div id="ledger"></div>
+    <div class="help">
+      <b>Як працювати з журналом.</b> На картці оголошення натисніть «Купив»: угода з'явиться тут з очікуваною ціною продажу.
+      Кнопка «Оголошення» копіює готовий текст для перепродажу на OLX. Коли продасте, натисніть «Продав» і введіть фактичну ціну:
+      прибуток порахується автоматично. Дані зберігаються у цьому браузері; для резервної копії використовуйте «Експорт CSV».
+    </div>
+  </section>
+
+  <section id="tab-market" hidden>
+    <div id="market"></div>
+    <div class="help">
+      <b>Ринок</b> — медіана цін приватних продавців за останні <span id="hd"></span> днів.
+      <b>Тренд</b> — зміна ринкової ціни приблизно за тиждень (з'являється після кількох днів роботи скрипта).
+      <b>Макс. ціна покупки</b> — найбільше, що можна заплатити, щоб вийти на мінімальний прибуток і ROI.
+      Ліквідність показує, наскільки багато таких оголошень на ринку: що вища, то легше продати.
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script id="data" type="application/json">/*__DATA__*/null</script>
+<script>
+(function () {
+  'use strict';
+  var DATA = JSON.parse(document.getElementById('data').textContent);
+  var S = DATA.settings;
+  var KEY = 'olxflip.v1';
+  var state = load();
+
+  // ---------- утиліти
+  function load() {
+    try { var s = JSON.parse(localStorage.getItem(KEY)); if (s) { s.hidden = s.hidden || {}; s.ledger = s.ledger || []; s.filters = s.filters || {}; return s; } } catch (e) {}
+    return { hidden: {}, ledger: [], filters: {} };
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function uah(v) { return v == null || isNaN(v) ? '—' : Math.round(v).toLocaleString('uk-UA'); }
+  function $(id) { return document.getElementById(id); }
+  function ago(iso) {
+    var d = (Date.now() - new Date(iso).getTime()) / 60000;
+    if (d < 60) return Math.max(1, Math.round(d)) + ' хв тому';
+    if (d < 1440) return Math.round(d / 60) + ' год тому';
+    return Math.round(d / 1440) + ' дн тому';
+  }
+  function toast(msg) { var t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(function () { t.classList.remove('on'); }, 2600); }
+  function copy(text) {
+    function fallback() {
+      var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e) {} document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).catch(fallback); else fallback();
+  }
+  function askNumber(msg, def) {
+    var v = prompt(msg, def == null ? '' : String(def));
+    if (v == null) return null;
+    v = parseFloat(String(v).replace(/\s/g, '').replace(',', '.'));
+    return isNaN(v) ? null : v;
+  }
+  function netOf(sell) { return sell * (1 - S.fee / 100) - S.fixedCost; }
+
+  // ---------- індекси
+  var ALL = [], BYID = {}, ITEMS = {};
+  DATA.items.forEach(function (it) {
+    ITEMS[it.name] = it;
+    (it.deals || []).forEach(function (d) { d._item = it; ALL.push(d); BYID[d.id] = d; });
+  });
+  var PCS = DATA.partOut || [];
+  var PC_ITEM = { name: 'Розбір ПК', category: 'ПК', median: 0, maxBuy: 0 };
+  PCS.forEach(function (d) { d._item = PC_ITEM; BYID[d.id] = d; });
+  var cats = [];
+  DATA.items.forEach(function (it) { if (cats.indexOf(it.category) < 0) cats.push(it.category); });
+  cats.forEach(function (c) { var o = document.createElement('option'); o.value = c; o.textContent = c; $('cat').appendChild(o); });
+
+  // ---------- шапка
+  var gen = new Date(DATA.generated);
+  $('sub').innerHTML = 'Оновлено ' + gen.toLocaleString('uk-UA', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) +
+    ' (' + ago(DATA.generated) + ')' + (S.maxBuyPrice ? ' · бюджет до ' + uah(S.maxBuyPrice) + ' грн' : '') +
+    ' · продаж на ' + S.sellBelow + '% нижче ринку, комісія ' + S.fee + '%, витрати ' + uah(S.fixedCost) + ' грн на угоду';
+  $('hd').textContent = S.historyDays;
+
+  function renderKpis() {
+    var flips = ALL.filter(function (d) { return d.isFlip && !state.hidden[d.id]; });
+    var fresh = flips.filter(function (d) { return d.isNew; });
+    var top5 = flips.slice().sort(function (a, b) { return b.profit - a.profit; }).slice(0, 5);
+    var pot = top5.reduce(function (s, d) { return s + d.profit; }, 0);
+    var inv = top5.reduce(function (s, d) { return s + d.price; }, 0);
+    $('kpis').innerHTML =
+      kpi(flips.length, 'кандидатів на перепродаж') +
+      kpi(fresh.length, 'нових з минулого скану') +
+      kpi(uah(pot) + ' грн', 'прибуток з топ-5 угод') +
+      kpi(uah(inv) + ' грн', 'потрібно вкласти в топ-5');
+    var open = state.ledger.filter(function (l) { return !l.sold; }).length;
+    $('ledgerCount').textContent = state.ledger.length ? '(' + open + ' в роботі)' : '';
+  }
+  function kpi(v, l) { return '<div class="kpi"><b>' + v + '</b><span>' + l + '</span></div>'; }
+
+  // ---------- фільтри
+  // Вкладки "Вигідні" і "Нові оголошення" ділять одну панель фільтрів; сортування у кожної своє.
+  var mode = 'list';
+  function sortKey() { return 'sort_' + mode; }
+  var F = ['q', 'cat', 'budget', 'minp', 'onlyFlip', 'onlyNew', 'onlyDelivery', 'showHidden', 'hours', 'feedProfit'];
+  F.forEach(function (id) {
+    var el = $(id), v = state.filters[id];
+    if (v !== undefined) { if (el.type === 'checkbox') el.checked = v; else el.value = v; }
+    el.addEventListener(el.type === 'search' || el.type === 'number' ? 'input' : 'change', function () {
+      state.filters[id] = el.type === 'checkbox' ? el.checked : el.value; save(); renderList();
+    });
+  });
+  $('sort').addEventListener('change', function () { state.filters[sortKey()] = $('sort').value; save(); renderList(); });
+  if (!$('budget').value && S.maxBuyPrice) $('budget').value = S.maxBuyPrice;
+  if (!state.filters.hours) $('hours').value = String(Math.min(24, S.feedHours || 24));
+  function setMode(m) {
+    mode = m;
+    document.body.classList.toggle('mode-feed', m === 'feed');
+    $('sort').value = state.filters[sortKey()] || (m === 'feed' ? 'new' : 'score');
+    renderList();
+  }
+  function isFresh(d, hours) { return Date.now() - new Date(d.created).getTime() <= hours * 3600000; }
+
+  function filtered() {
+    var q = $('q').value.trim().toLowerCase(), cat = $('cat').value;
+    var budget = parseFloat($('budget').value) || Infinity, minp = parseFloat($('minp').value) || -Infinity;
+    var hours = parseFloat($('hours').value) || 24;
+    var bought = {}; state.ledger.forEach(function (l) { bought[l.id] = true; });
+    return ALL.filter(function (d) {
+      if (!$('showHidden').checked && (state.hidden[d.id] || bought[d.id])) return false;
+      if (mode === 'feed') {
+        if (!isFresh(d, hours)) return false;
+        if ($('feedProfit').checked && d.profit <= 0) return false;
+      } else {
+        if (d.isDeal === false) return false;
+        if ($('onlyFlip').checked && !d.isFlip) return false;
+      }
+      if ($('onlyNew').checked && !d.isNew) return false;
+      if ($('onlyDelivery').checked && !d.delivery) return false;
+      if (cat && d._item.category !== cat) return false;
+      if (d.price > budget || d.profit < minp) return false;
+      if (q && (d.title + ' ' + d.item + ' ' + d.city).toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+  }
+
+  // ---------- картка
+  function card(d, showItem) {
+    var it = d._item;
+    var inLedger = state.ledger.some(function (l) { return l.id === d.id; });
+    var cls = 'card' + (d.isFlip ? ' flip' : '') + (inLedger ? ' bought' : '');
+    var prev = d.prevPrice ? ' · було ' + uah(d.prevPrice) : '';
+    var img = d.photo ? '<img src="' + esc(d.photo) + '" loading="lazy" alt="">' : '<img alt="">';
+    var badges = (d.isNew ? '<span class="badge">NEW</span>' : '') +
+      (d.droppedFrom ? '<span class="badge" style="top:32px;background:#b4571c">📉 було ' + uah(d.droppedFrom) + '</span>' : '') + (d.delivery ? '<span class="badge b2">OLX доставка</span>' : '');
+    var seller = d.sellerDays != null ? ' · продавець ' + (d.sellerDays >= 365 ? Math.floor(d.sellerDays / 365) + ' р.' : d.sellerDays + ' дн.') + ' на OLX' : '';
+    return '<div class="' + cls + '" data-id="' + esc(d.id) + '">' +
+      '<a class="img" href="' + esc(d.url) + '" target="_blank" rel="noopener">' + img + badges + '</a>' +
+      '<div class="b">' +
+        (showItem ? '<div class="it">' + esc(d.item) + '</div>' : '') +
+        '<a class="t" href="' + esc(d.url) + '" target="_blank" rel="noopener">' + esc(d.title) + '</a>' +
+        '<div class="p">' + uah(d.price) + ' грн<small>' + (d.negotiable ? 'торг' : '') + prev + '</small></div>' +
+        '<div class="pr ' + (d.profit > 0 ? 'pos' : 'neg') + '">Прибуток ≈ ' + uah(d.profit) + ' грн · ROI ' + d.roi + '%</div>' +
+        '<div class="m">Продати за ≈ ' + uah(d.sale) + ' · ринок ' + uah(it.median) + ' (' + (d.discount >= 0 ? '−' + d.discount : '+' + (-d.discount)) + '%)' +
+          (it.newPrice ? ' · новий від ' + uah(it.newPrice) : '') + '</div>' +
+        '<div class="m">Торг: пропонуйте ' + uah(d.offer) + ', максимум ' + uah(it.maxBuy) + '</div>' +
+        (d.perDay != null ? '<div class="m">Продається ~' + d.daysToSell + ' дн.' + (it.sellDays == null ? ' (оцінка)' : '') +
+          ' · <b style="color:#1b1f24">≈ ' + uah(d.perDay) + ' грн/день</b> обороту</div>' : '') +
+        '<div class="m"><span class="time">' + postedAt(d.created) + '</span> · ' + esc(d.city) + (d.state ? ' · ' + esc(d.state) : '') + seller + '</div>' +
+        (d.warnings ? '<div class="w">⚠ ' + esc(d.warnings) + '</div>' : '') +
+      '</div>' +
+      '<div class="acts">' +
+        '<button class="a pri" data-act="msg" title="Скопіювати повідомлення продавцю і відкрити оголошення">Написати</button>' +
+        '<button class="a" data-act="buy">' + (inLedger ? 'В журналі' : 'Купив') + '</button>' +
+        '<button class="a x" data-act="hide" title="' + (state.hidden[d.id] ? 'Повернути' : 'Сховати') + '">' + (state.hidden[d.id] ? '↺' : '✕') + '</button>' +
+      '</div></div>';
+  }
+
+  function postedAt(iso) {
+    var d = new Date(iso), now = new Date();
+    var hm = d.toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' });
+    var day = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    if (d >= day) return 'сьогодні ' + hm + ' (' + ago(iso) + ')';
+    if (d >= new Date(day.getTime() - 86400000)) return 'вчора ' + hm;
+    return d.toLocaleDateString('uk-UA', { day: '2-digit', month: '2-digit' }) + ' ' + hm;
+  }
+
+  function renderList() {
+    renderKpis();
+    var list = filtered(), sort = $('sort').value, html = '';
+    var feedHours = parseFloat($('hours').value) || 24;
+    var feedAll = ALL.filter(function (d) { return isFresh(d, feedHours) && !state.hidden[d.id]; });
+    $('feedCount').textContent = '(' + feedAll.length + ')';
+    $('feedInfo').innerHTML = mode === 'feed'
+      ? 'Усі оголошення в межах бюджету за останні ' + feedHours + ' год: <b>' + list.length + '</b>, з них вигідних: <b>' +
+        list.filter(function (d) { return d.isFlip; }).length + '</b> (зелена рамка). Дані зі скану ' + ago(DATA.generated) + '.'
+      : '';
+    if (sort === 'group') {
+      var by = {}; list.forEach(function (d) { (by[d.item] = by[d.item] || []).push(d); });
+      var without = [];
+      DATA.items.forEach(function (it) {
+        if ($('cat').value && it.category !== $('cat').value) return;
+        var ds = by[it.name];
+        if (!ds || !ds.length) { without.push(it.name); return; }
+        ds.sort(function (a, b) { return (b.isFlip - a.isFlip) || (b.profit - a.profit); });
+        html += '<h2>' + esc(it.name) + ' <span class="stat">· ринок: ' + uah(it.median) + ' грн' + trend(it.trend) +
+          ' · оголошень: ' + it.listings + ' · ліквідність: ' + it.liquidity + ' · знахідок: ' + ds.length + '</span></h2>' +
+          '<div class="grid">' + ds.map(function (d) { return card(d, false); }).join('') + '</div>';
+      });
+      if (without.length) html += '<div class="empty">Зараз немає вигідних варіантів: ' + without.map(esc).join(', ') + '.</div>';
+    } else {
+      var t = function (d) { return new Date(d.created).getTime(); };
+      var f = {
+        score: function (a, b) { return (b.isFlip - a.isFlip) || ((b.perDay || 0) - (a.perDay || 0)); },
+        profit: function (a, b) { return b.profit - a.profit; }, roi: function (a, b) { return b.roi - a.roi; },
+        discount: function (a, b) { return b.discount - a.discount; },
+        new: function (a, b) { return t(b) - t(a); }, old: function (a, b) { return t(a) - t(b); },
+        cheap: function (a, b) { return a.price - b.price; }, expensive: function (a, b) { return b.price - a.price; }
+      }[sort];
+      list.sort(f);
+      html = list.length ? '<div class="grid" style="margin-top:16px">' + list.map(function (d) { return card(d, true); }).join('') + '</div>' : '';
+    }
+    if (!list.length) html += '<div class="none">' + (mode === 'feed'
+      ? 'Немає нових оголошень за цими фільтрами. Збільшіть період або бюджет.'
+      : 'Немає оголошень за цими фільтрами. Спробуйте зняти «лише кандидати» або збільшити бюджет.') + '</div>';
+    $('list').innerHTML = html;
+  }
+  function trend(t) {
+    if (t == null) return '';
+    if (t === 0) return ' (стабільно)';
+    return ' <span class="' + (t > 0 ? 'up' : 'down') + '">(' + (t > 0 ? '▲ +' : '▼ ') + t + '% за тиждень)</span>';
+  }
+
+  // ---------- дії з карток
+  // ---------- розбір ПК
+  function pcCard(d) {
+    var inLedger = state.ledger.some(function (l) { return l.id === d.id; });
+    var parts = (d.parts || []).map(function (p) {
+      return esc(p.name) + ' ≈ ' + uah(p.value) + (p.src === 'опис' ? ' <span class="w">(з опису)</span>' : '');
+    }).join('<br>');
+    return '<div class="card' + (d.isFlip ? ' flip' : '') + (inLedger ? ' bought' : '') + '" data-id="' + esc(d.id) + '">' +
+      '<a class="img" href="' + esc(d.url) + '" target="_blank" rel="noopener">' + (d.photo ? '<img src="' + esc(d.photo) + '" loading="lazy" alt="">' : '<img alt="">') +
+        (d.isNew ? '<span class="badge">NEW</span>' : '') + (d.delivery ? '<span class="badge b2">OLX доставка</span>' : '') + '</a>' +
+      '<div class="b">' +
+        '<a class="t" href="' + esc(d.url) + '" target="_blank" rel="noopener">' + esc(d.title) + '</a>' +
+        '<div class="p">' + uah(d.price) + ' грн<small>' + (d.negotiable ? 'торг' : '') + '</small></div>' +
+        '<div class="pr ' + (d.profit > 0 ? 'pos' : 'neg') + '">Прибуток після розбору ≈ ' + uah(d.profit) + ' грн · ROI ' + d.roi + '%</div>' +
+        '<div class="m">' + parts + '<br>Решта деталей ≈ ' + uah(d.rest) + '</div>' +
+        '<div class="m">Торг: пропонуйте ' + uah(d.offer) + '</div>' +
+        '<div class="m"><span class="time">' + postedAt(d.created) + '</span> · ' + esc(d.city) + '</div>' +
+        (d.warnings ? '<div class="w">⚠ ' + esc(d.warnings) + '</div>' : '') +
+      '</div>' +
+      '<div class="acts">' +
+        '<button class="a pri" data-act="msg">Написати</button>' +
+        '<button class="a" data-act="buy">' + (inLedger ? 'В журналі' : 'Купив') + '</button>' +
+        '<button class="a x" data-act="hide">' + (state.hidden[d.id] ? '↺' : '✕') + '</button>' +
+      '</div></div>';
+  }
+  function renderPcs() {
+    var onlyFlip = $('pcOnlyFlip').checked, onlyTitle = $('pcOnlyTitle').checked;
+    var list = PCS.filter(function (d) {
+      if (state.hidden[d.id]) return false;
+      if (onlyFlip && !d.isFlip) return false;
+      if (onlyTitle && (d.parts || []).some(function (p) { return p.src === 'опис'; })) return false;
+      return true;
+    });
+    $('pcCount').textContent = '(' + PCS.filter(function (d) { return d.isFlip; }).length + ')';
+    $('restV').textContent = uah((PCS[0] && PCS[0].rest) || 0);
+    $('pcs').innerHTML = list.length ? '<div class="grid" style="margin-top:12px">' + list.map(pcCard).join('') + '</div>'
+      : '<div class="none">Зараз немає вигідних ПК на розбір. Зніміть «лише вигідні», щоб побачити всі знайдені.</div>';
+  }
+  ['pcOnlyFlip', 'pcOnlyTitle'].forEach(function (id) { $(id).addEventListener('change', renderPcs); });
+
+  function onCardClick(e) {
+    var btn = e.target.closest('button[data-act]'); if (!btn) return;
+    var d = BYID[btn.closest('.card').getAttribute('data-id')]; if (!d) return;
+    var act = btn.getAttribute('data-act');
+    if (act === 'msg') {
+      var text = sellerMessage(d);
+      copy(text); window.open(d.url, '_blank', 'noopener');
+      toast('Повідомлення скопійовано, вставте його в чат продавцю (Ctrl+V)');
+    } else if (act === 'buy') {
+      if (state.ledger.some(function (l) { return l.id === d.id; })) { switchTab('ledger'); return; }
+      var price = askNumber('За скільки купили «' + d.title + '»?', d.offer || d.price);
+      if (price == null) return;
+      state.ledger.unshift({ id: d.id, item: d.item, title: d.title, url: d.url, buy: price, expected: d.sale, boughtAt: new Date().toISOString(), sold: null, soldAt: null, extra: 0 });
+      save(); renderList(); renderPcs(); renderLedger(); toast('Додано в «Мої угоди»');
+    } else if (act === 'hide') {
+      if (state.hidden[d.id]) delete state.hidden[d.id]; else state.hidden[d.id] = 1;
+      save(); renderList(); renderPcs();
+    }
+  }
+  $('list').addEventListener('click', onCardClick);
+  $('pcs').addEventListener('click', onCardClick);
+
+  // ---------- повідомлення продавцю: питання залежать від категорії
+  var QUESTIONS = {
+    'Відеокарти': [
+      'Чи є тести',
+    ],
+    'Процесори': [
+      'Чи є тести',
+    ],
+    "Пам'ять": [
+      'Чи проходила тест AIDA64 без помилок?',
+    ],
+    'SSD': [
+      'Можете скинути скрін CrystalDiskInfo: стан здоров\'я і скільки ТБ записано?',
+      'Чи не гріється і чи немає просідань швидкості у CrystalDiskMark'
+    ],
+    'Материнські плати': [
+      'Чи є відео працездатності?',
+    ],
+    'ПК': [
+      'Яка точна конфігурація: модель відеокарти (і скільки пам\'яті), процесор, обсяг ОЗП, SSD, материнська плата, блок живлення (модель і потужність)?',
+      'Чи є тести відеокарти під навантаженням (FurMark, OCCT або 3DMark) і температури?',
+      'Чи все працює без перезавантажень і артефактів? Чи розбирався, чи була в майнінгу відеокарта?'
+    ],
+    'Блоки живлення': [
+      'Скільки йому років і чи працював під серйозним навантаженням (майнінг)?',
+      'Чи не свистить, не шумить вентилятор? Усі кабелі в комплекті?'
+    ]
+  };
+  function sellerMessage(d) {
+    var qs = QUESTIONS[d._item.category] || ['Чи все справно працює? Чи є тести або скріни перевірки?'];
+    var how = d.delivery
+      ? 'Можу оформити OLX доставку з оглядом при отриманні.'
+      : 'Можу забрати особисто або оформити Нову пошту з оглядом при отриманні.';
+    return 'Добрий день! Цікавить ' + (d.kind === 'pc' ? 'ваш комп\'ютер' : d.item + ' з вашого оголошення') + ', ще актуально?\n' +
+      qs.join('\n') + '\n' +
+      how + ' Якщо все гаразд, готовий взяти за ' + uah(d.offer) + ' грн. Дякую!';
+  }
+
+  // ---------- журнал угод
+  function resaleText(l) {
+    var it = ITEMS[l.item];
+    var price = l.expected || (it && it.sale) || '';
+    return 'Назва: ' + l.item + ' — робоча, перевірена\n\n' +
+      l.item + '. Стан відмінний, повністю робоча, перевірена в іграх і тестах.\n' +
+      'Причина продажу: апгрейд.\n' +
+      'Відправка OLX доставкою або Новою поштою, можлива перевірка при отриманні.\n' +
+      'Ціна: ' + uah(price) + ' грн, невеликий торг.';
+  }
+
+  // Поточна ринкова ціна для вже купленого: підказує, за скільки виставляти зараз.
+  function marketNow(l) {
+    var it = ITEMS[l.item];
+    if (!it || !it.sale || l.sold != null) return '—';
+    var diff = l.expected ? Math.round((it.sale / l.expected - 1) * 100) : 0;
+    return uah(it.sale) + (diff ? ' <span class="' + (diff > 0 ? 'pos' : 'neg') + '">(' + (diff > 0 ? '+' : '') + diff + '%)</span>' : '');
+  }
+
+  function renderLedger() {
+    renderKpis();
+    var L = state.ledger;
+    var profit = 0, open = 0, openCost = 0, expectedOpen = 0;
+    L.forEach(function (l) {
+      var cost = l.buy + (l.extra || 0);
+      if (l.sold != null) { profit += netOf(l.sold) - cost; }
+      else { open++; openCost += cost; expectedOpen += netOf(l.expected || 0) - cost; }
+    });
+    $('ledgerKpis').innerHTML = kpi(uah(profit) + ' грн', 'зароблено (після комісії)') +
+      kpi(L.filter(function (l) { return l.sold != null; }).length, 'продано угод') +
+      kpi(open, 'в роботі') + kpi(uah(openCost) + ' грн', 'заморожено в товарі') +
+      kpi(uah(expectedOpen) + ' грн', 'очікуваний прибуток в роботі');
+    if (!L.length) { $('ledger').innerHTML = '<div class="none">Поки порожньо. Натисніть «Купив» на картці оголошення.</div>'; return; }
+    $('ledger').innerHTML = '<table><tr><th>Дата</th><th>Позиція</th><th>Оголошення</th><th class="n">Купив</th><th class="n">Дод. витрати</th><th class="n">Очікую</th><th class="n" title="Реалістична ціна продажу за свіжим сканом">Ринок зараз</th><th class="n">Продав</th><th class="n">Прибуток</th><th>Днів</th><th></th></tr>' +
+      L.map(function (l, i) {
+        var cost = l.buy + (l.extra || 0);
+        var p = l.sold != null ? netOf(l.sold) - cost : netOf(l.expected || 0) - cost;
+        var days = Math.max(0, Math.round(((l.soldAt ? new Date(l.soldAt) : new Date()) - new Date(l.boughtAt)) / 86400000));
+        return '<tr data-i="' + i + '"><td>' + new Date(l.boughtAt).toLocaleDateString('uk-UA') + '</td><td>' + esc(l.item) + '</td>' +
+          '<td>' + (l.url ? '<a href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.title) + '</a>' : esc(l.title)) + '</td>' +
+          '<td class="n">' + uah(l.buy) + '</td><td class="n">' + uah(l.extra || 0) + '</td><td class="n">' + uah(l.expected) + '</td>' +
+          '<td class="n">' + marketNow(l) + '</td>' +
+          '<td class="n">' + (l.sold != null ? '<span class="pill sold">' + uah(l.sold) + '</span>' : '<span class="pill">в роботі</span>') + '</td>' +
+          '<td class="n ' + (p >= 0 ? 'pos' : 'neg') + '">' + (l.sold != null ? '' : '≈ ') + uah(p) + '</td><td>' + days + '</td>' +
+          '<td class="row-acts">' + (l.sold == null ? '<button data-l="sold">Продав</button><button data-l="text">Оголошення</button><button data-l="extra">Витрати</button>' : '<button data-l="unsold">Скасувати продаж</button>') +
+          '<button data-l="del" title="Видалити">✕</button></td></tr>';
+      }).join('') + '</table>';
+  }
+
+  $('ledger').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-l]'); if (!b) return;
+    var i = +b.closest('tr').getAttribute('data-i'), l = state.ledger[i], a = b.getAttribute('data-l');
+    if (a === 'sold') { var v = askNumber('За скільки продали?', l.expected); if (v == null) return; l.sold = v; l.soldAt = new Date().toISOString(); }
+    else if (a === 'unsold') { l.sold = null; l.soldAt = null; }
+    else if (a === 'extra') { var x = askNumber('Додаткові витрати (доставка, чистка, термопаста)', l.extra || 0); if (x == null) return; l.extra = x; }
+    else if (a === 'text') { copy(resaleText(l)); toast('Текст оголошення для перепродажу скопійовано'); return; }
+    else if (a === 'del') { if (!confirm('Видалити «' + l.title + '» з журналу?')) return; state.ledger.splice(i, 1); }
+    save(); renderLedger();
+  });
+
+  $('addManual').addEventListener('click', function () {
+    var title = prompt('Що купили? (наприклад: GTX 1080 Ti Asus)'); if (!title) return;
+    var buy = askNumber('За скільки купили?'); if (buy == null) return;
+    var exp = askNumber('За скільки плануєте продати?'); if (exp == null) return;
+    state.ledger.unshift({ id: 'm' + Date.now(), item: title, title: title, url: '', buy: buy, expected: exp, boughtAt: new Date().toISOString(), sold: null, soldAt: null, extra: 0 });
+    save(); renderLedger();
+  });
+
+  $('exportCsv').addEventListener('click', function () {
+    var rows = [['Дата покупки', 'Позиція', 'Оголошення', 'Посилання', 'Купив', 'Дод. витрати', 'Очікував', 'Продав', 'Дата продажу', 'Прибуток']];
+    state.ledger.forEach(function (l) {
+      var cost = l.buy + (l.extra || 0);
+      rows.push([l.boughtAt.slice(0, 10), l.item, l.title, l.url, l.buy, l.extra || 0, l.expected, l.sold == null ? '' : l.sold,
+        l.soldAt ? l.soldAt.slice(0, 10) : '', l.sold == null ? '' : Math.round(netOf(l.sold) - cost)]);
+    });
+    var csv = '﻿' + rows.map(function (r) { return r.map(function (c) { return '"' + String(c == null ? '' : c).replace(/"/g, '""') + '"'; }).join(';'); }).join('\r\n');
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+    a.download = 'olx-flip-ugody.csv'; a.click();
+  });
+
+  // ---------- ринок
+  function renderMarket() {
+    var rows = DATA.items.slice().sort(function (a, b) { return a.category.localeCompare(b.category) || a.name.localeCompare(b.name); });
+    $('market').innerHTML = '<table style="margin-top:16px"><tr><th>Категорія</th><th>Позиція</th><th class="n">Ринок, грн</th><th class="n" title="Мінімальні ціни магазинів (Hotline)">Новий від</th><th class="n">Тренд</th><th class="n">Продавати за</th><th class="n">Макс. ціна покупки</th><th class="n">Оголошень</th><th>Ліквідність</th><th class="n" title="Медіана: скільки днів оголошення висить до зникнення">Продається за</th><th class="n" title="Скільки оголошень зникає (≈ продається) за тиждень">Продажів/тижд</th><th class="n">Кандидатів</th></tr>' +
+      rows.map(function (it) {
+        var sd = it.sellDays != null ? it.sellDays + ' дн.' : '<span class="m">~' + it.daysToSell + ' дн. (оцінка)</span>';
+        var pw = it.perWeek != null ? it.perWeek : '<span class="m">збираю дані</span>';
+        var fc = (it.deals || []).filter(function (d) { return d.isFlip; }).length;
+        var t = it.trend == null ? '—' : '<span class="' + (it.trend > 0 ? 'up' : it.trend < 0 ? 'down' : '') + '">' + (it.trend > 0 ? '+' : '') + it.trend + '%</span>';
+        return '<tr><td>' + esc(it.category) + '</td><td>' + esc(it.name) + '</td><td class="n">' + uah(it.median) + '</td><td class="n">' + (it.newPrice ? uah(it.newPrice) : '—') + '</td><td class="n">' + t +
+          '</td><td class="n">' + uah(it.sale) + (it.capped ? ' <span class="m" title="Обмежено ціною нового">⤓</span>' : '') + '</td><td class="n">' + uah(it.maxBuy) + '</td><td class="n">' + it.listings + '</td><td>' + it.liquidity + '</td><td class="n">' + sd + '</td><td class="n">' + pw + '</td><td class="n">' + fc + '</td></tr>';
+      }).join('') + '</table>';
+  }
+
+  // ---------- вкладки
+  function switchTab(name) {
+    document.querySelectorAll('.tab').forEach(function (t) { t.classList.toggle('on', t.getAttribute('data-tab') === name); });
+    var section = name === 'feed' ? 'list' : name;
+    ['list', 'pcs', 'ledger', 'market'].forEach(function (n) { $('tab-' + n).hidden = n !== section; });
+    if (section === 'list') setMode(name);
+    state.tab = name; save();
+  }
+  document.querySelectorAll('.tab').forEach(function (t) { t.addEventListener('click', function () { switchTab(t.getAttribute('data-tab')); }); });
+
+  renderList(); renderPcs(); renderLedger(); renderMarket();
+  switchTab(state.tab || 'feed');
+
+  // ---------- автооновлення: сторінка перезавантажується і підхоплює свіжий скан
+  var REFRESH = (S.refreshMinutes || 20) * 60000;
+  var nextAt = Date.now() + REFRESH;
+  function refreshLabel() {
+    var m = Math.max(0, Math.ceil((nextAt - Date.now()) / 60000));
+    $('refresh').textContent = 'автооновлення через ' + m + ' хв';
+  }
+  var sub = $('sub'); var span = document.createElement('span'); span.id = 'refresh'; span.style.marginLeft = '6px';
+  sub.appendChild(document.createTextNode(' · ')); sub.appendChild(span); refreshLabel();
+  setInterval(function () {
+    refreshLabel();
+    // Не перезавантажуємо, поки людина вводить щось у поле, щоб не збити введення.
+    var typing = document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+    if (Date.now() >= nextAt && !typing) location.reload();
+  }, 30000);
+})();
+</script>
+</body>
+</html>

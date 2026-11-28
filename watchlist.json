@@ -1,0 +1,187 @@
+{
+  "settings": {
+    "categoryId": 458,
+    "maxBuyPrice": 10000,
+    "discountPercent": 15,
+    "suspiciousBelowPercent": 55,
+    "minSampleSize": 6,
+    "maxPages": 3,
+    "onlyRegion": "",
+    "delaySeconds": 1.0,
+    "parallelRequests": 4,
+    "usdRate": 42,
+    "eurRate": 48,
+    "telegramBotToken": "",
+    "telegramChatId": "",
+    "telegramMaxAgeHours": 3,
+    "autoRefreshMinutes": 20,
+
+    "notify": {
+      "hotMinProfit": 1500,
+      "hotMinPerDay": 300,
+      "maxHotPerScan": 3,
+      "digestHours": [9, 14, 20],
+      "digestMax": 10,
+      "quietHours": [23, 8],
+      "sendPageWithDigest": true
+    },
+
+    "newPrice": {
+      "enabled": true,
+      "maxShare": 0.8,
+      "maxPerScan": 12
+    },
+    "windowsNotifications": false,
+    "historyDays": 14,
+    "feedHours": 48,
+    "newSellerDays": 45,
+
+    "resale": {
+      "sellBelowMedianPercent": 5,
+      "feePercent": 2,
+      "fixedCostUah": 200,
+      "minProfitUah": 800,
+      "minRoiPercent": 12,
+      "minListings": 10,
+      "salePercentile": 40
+    },
+
+    "partOut": {
+      "enabled": true,
+      "categoryId": 78,
+      "queries": ["ігровий пк", "системний блок", "комп'ютер rtx", "комп'ютер gtx"],
+      "maxBuyPrice": 10000,
+      "restValueUah": 3500,
+      "restSaleFactor": 0.8,
+      "workCostUah": 400,
+      "minProfitUah": 1500,
+      "titleExclude": ["куплю", "скупка", "викуп", "выкуп", "оренда", "аренда", "ноутбук", "laptop", "на запчаст", "не робоч", "нерабоч", "не працю", "не работ", "сервер", "дефект", "брак", "несправн", "неисправн", "артефакт", "майнінг", "майнинг", "ферма", "на замовлення", "на заказ", "під замовлення", "под заказ", "конфігуратор", "в асортименті", "в ассортименте"]
+    },
+
+    "descriptionWarn": [
+      "читаем опис", "читайте опис", "дивіться опис", "смотрите опис", "уважно опис", "внимательно опис",
+      "на запчаст", "під ремонт", "под ремонт", "не працює", "не работает", "артефакти є",
+      "є артефакти", "есть артефакты", "після майнінгу", "после майнинга", "з майнінгу", "с майнинга",
+      "перепаян", "передоплат", "предоплат", "гріється", "греется", "відвал", "отвал",
+      "продаю як є", "продаю как есть", "не тестув", "не тестир",
+      "не перевір", "не провер", "чип замін", "вийшов з ладу", "вышла из строя"
+    ],
+
+    "titleExclude": [
+      "куплю", "скупка", "викуп", "выкуп",
+      "не робоч", "неробоч", "не рабоч", "нерабоч", "не працю",
+      "на запчаст", "запчастин", "под ремонт", "під ремонт", "в ремонт",
+      "донор", "битий", "битый", "артефакт", "не запуска", "не стартує", "не видає зображ",
+      "коробка від", "коробка от", "тільки коробка", "только коробка", "коробка для",
+      "обмін на", "обмен на",
+      "ціни в описі", "цены в описании", "ціна в описі", "цена в описании", "в асортименті", "в ассортименте",
+      "є кількість", "есть количество", "оренда", "аренда",
+      "збірка", "сборка", "системний блок", "системный блок", "ігровий пк", "игровой пк", "ігровий комп", "игровой комп",
+      "комплект пк", "ноутбук", "laptop",
+      "аналог", "як rtx", "как rtx", "cmp ", "cmp-", "radeon vii", "instinct", "tesla", "quadro",
+      "брак", "дефект", "несправн", "неисправн", "відвал", "отвал", "без відео", "без видео", "після ремонт", "после ремонт"
+    ],
+
+    "subcategoryExcludeMatch": {
+      "zhestkie-diski": "(?<!\\d)(120|128|180|240|250|256|480|500|512)\\s*(gb|гб|g)?\\s*[-/,\\\\|]?\\s*(?<!\\d)(128|180|240|250|256|480|500|512|1000|1024|1\\s*(tb|тб)|2\\s*(tb|тб))(?!\\d)"
+    },
+
+    "subcategoryExclude": {
+      "videokarty": ["ноут", "mobile", "мобільн", "max-q", "egpu", "бокс для", "райзер", "riser", "кулер для", "вентилятор", "бекплейт", "backplate", "водоблок", "кронштейн", "+ ryzen", "+ i5", "+ i7", "+ процес"],
+      "protsessory": ["материнськ", "материнск", "материнк", " мать", "плата", "комплект", "кит ", "+ мп", "+мп", "+ ddr", "+ озу", "+ оператив", "кулер для", "сокет"],
+      "moduli-pamyati": ["so-dimm", "sodimm", "so dimm", "ноут", "ecc", "rdimm", "reg ", "серверн", "server", "x99", "8/16", "16/32", "4/8", "8, 16", "4, 8", "16, 32", "радіатор", "радиатор"],
+      "materinskie-platy": ["+ ryzen", "+ intel", "+ i3", "+ i5", "+ i7", "+ процес", "+ проц", "+ cpu", "+ ddr", "+ озу", "з процес", "с процес", "комплект", "радіатор", "радиатор", "заглушка", "кит "],
+      "zhestkie-diski": ["корпус для", "кишеня", "карман", "адаптер", "переходник", "перехідник", "бокс", "радіатор", "радиатор", "hdd", "msata", "ноут", "ремонт", "відновлен", "восстановлен"],
+      "bloki-pitaniya": ["кабел", "провод", "дріт", "переходник", "перехідник", "вентилятор для", "сервер", "майнінг", "майнинг", "hp ", "dell", "ноут", "адаптер"]
+    }
+  },
+
+  "items": [
+    { "name": "GTX 1660 Super",       "query": "gtx 1660 super",  "subcategory": "videokarty", "mustMatch": "1660\\s*s(uper)?\\b", "minPrice": 2500 },
+    { "name": "GTX 1080 Ti",          "query": "gtx 1080 ti",     "subcategory": "videokarty", "mustMatch": "1080\\s*-?ti", "minPrice": 3500 },
+    { "name": "RTX 2060",             "query": "rtx 2060",        "subcategory": "videokarty", "mustMatch": "2060(?!\\s*-?s)", "minPrice": 3000 },
+    { "name": "RTX 2060 Super",       "query": "rtx 2060 super",  "subcategory": "videokarty", "mustMatch": "2060\\s*-?s(uper)?\\b", "minPrice": 3500 },
+    { "name": "RTX 2070 Super",       "query": "rtx 2070 super",  "subcategory": "videokarty", "mustMatch": "2070\\s*-?s(uper)?\\b", "minPrice": 4500 },
+    { "name": "RTX 2080 Super",       "query": "rtx 2080 super",  "subcategory": "videokarty", "mustMatch": "2080\\s*-?s(uper)?\\b", "minPrice": 5500 },
+    { "name": "RTX 3050",             "query": "rtx 3050",        "subcategory": "videokarty", "mustMatch": "3050", "exclude": ["6gb", "6 gb", "6гб", "4gb", "4 gb"], "minPrice": 3000 },
+    { "name": "RTX 3060 12GB",        "query": "rtx 3060 12gb",   "subcategory": "videokarty", "mustMatch": "3060(?!\\s*-?ti)", "exclude": ["8gb", "8 gb", "8гб"], "minPrice": 5000 },
+    { "name": "RTX 3060 Ti",          "query": "rtx 3060 ti",     "subcategory": "videokarty", "mustMatch": "3060\\s*-?ti", "minPrice": 6000 },
+    { "name": "RTX 3070",             "query": "rtx 3070",        "subcategory": "videokarty", "mustMatch": "3070(?!\\s*-?ti|m)", "minPrice": 7000 },
+    { "name": "GTX 1650",             "query": "gtx 1650",        "subcategory": "videokarty", "mustMatch": "1650(?!\\s*-?s)", "minPrice": 1500 },
+    { "name": "GTX 1070",             "query": "gtx 1070",        "subcategory": "videokarty", "mustMatch": "1070(?!\\s*-?ti)", "minPrice": 2000 },
+    { "name": "GTX 1070 Ti / 1080",   "query": "gtx 1080",        "subcategory": "videokarty", "mustMatch": "1070\\s*-?ti|1080(?!\\s*-?ti)", "minPrice": 2500 },
+    { "name": "RX 570 8GB",           "query": "rx 570 8gb",      "subcategory": "videokarty", "mustMatch": "570", "exclude": ["4gb", "4 gb", "4гб", "2048"], "minPrice": 1200 },
+    { "name": "RX 5600 XT",           "query": "rx 5600 xt",      "subcategory": "videokarty", "mustMatch": "5600\\s*-?xt", "minPrice": 2500 },
+    { "name": "RX 6500 XT",           "query": "rx 6500 xt",      "subcategory": "videokarty", "mustMatch": "6500\\s*-?xt", "minPrice": 2000 },
+    { "name": "RX 580 8GB",           "query": "rx 580 8gb",      "subcategory": "videokarty", "mustMatch": "580", "exclude": ["4gb", "4 gb", "4гб", "2048"], "minPrice": 1500 },
+    { "name": "RX 5700 XT",           "query": "rx 5700 xt",      "subcategory": "videokarty", "mustMatch": "5700\\s*-?xt", "minPrice": 3500 },
+    { "name": "RX 6600",              "query": "rx 6600",         "subcategory": "videokarty", "mustMatch": "6600(?!\\s*-?xt)", "minPrice": 4500 },
+    { "name": "RX 6600 XT / 6650 XT", "query": "rx 6600 xt",      "subcategory": "videokarty", "mustMatch": "66[05]0\\s*-?xt", "minPrice": 5500 },
+    { "name": "RX 6700 XT",           "query": "rx 6700 xt",      "subcategory": "videokarty", "mustMatch": "6700\\s*-?xt", "minPrice": 7000 },
+    { "name": "RX 6800 / 6800 XT",    "query": "rx 6800",         "subcategory": "videokarty", "mustMatch": "6800", "minPrice": 9000 },
+    { "name": "RX 7600",              "query": "rx 7600",         "subcategory": "videokarty", "mustMatch": "7600(?!\\s*-?xt)", "minPrice": 6000 },
+    { "name": "GTX 1060 6GB",         "query": "gtx 1060 6gb",    "subcategory": "videokarty", "mustMatch": "1060", "excludeMatch": "(?<!\\d)3\\s*(gb|гб|gt|g\\b)|(?<!\\d)5\\s*(gb|гб)", "minPrice": 1500 },
+    { "name": "GTX 1660",             "query": "gtx 1660",        "subcategory": "videokarty", "mustMatch": "1660(?!\\s*-?(ti|s))", "minPrice": 2000 },
+    { "name": "GTX 1660 Ti",          "query": "gtx 1660 ti",     "subcategory": "videokarty", "mustMatch": "1660\\s*-?ti", "minPrice": 2500 },
+    { "name": "RTX 2070",             "query": "rtx 2070",        "subcategory": "videokarty", "mustMatch": "2070(?!\\s*-?s)", "minPrice": 4000 },
+    { "name": "RTX 2080",             "query": "rtx 2080",        "subcategory": "videokarty", "mustMatch": "2080(?!\\s*-?(ti|s))", "minPrice": 5000 },
+    { "name": "RTX 2080 Ti",          "query": "rtx 2080 ti",     "subcategory": "videokarty", "mustMatch": "2080\\s*-?ti", "minPrice": 7000 },
+    { "name": "RX 590",               "query": "rx 590",          "subcategory": "videokarty", "mustMatch": "590", "minPrice": 1500 },
+    { "name": "RX 5500 XT 8GB",       "query": "rx 5500 xt 8gb",  "subcategory": "videokarty", "mustMatch": "5500\\s*-?xt", "exclude": ["4gb", "4 gb", "4гб"], "minPrice": 2000 },
+    { "name": "RX 6700 10GB",         "query": "rx 6700",         "subcategory": "videokarty", "mustMatch": "6700(?!\\s*-?xt)", "minPrice": 6000 },
+    { "name": "Ryzen 5 2600/2600X",   "query": "ryzen 5 2600",    "subcategory": "protsessory", "mustMatch": "(?<!\\d)2600x?\\b", "minPrice": 700 },
+    { "name": "Ryzen 7 3700X",        "query": "ryzen 7 3700x",   "subcategory": "protsessory", "mustMatch": "3700x", "minPrice": 1800 },
+    { "name": "Ryzen 7 5800X",        "query": "ryzen 7 5800x",   "subcategory": "protsessory", "mustMatch": "5800x(?!3d)", "minPrice": 3000 },
+    { "name": "Core i5-9400F",        "query": "i5 9400f",        "subcategory": "protsessory", "mustMatch": "9400", "minPrice": 700 },
+    { "name": "Core i5-11400F",       "query": "i5 11400f",       "subcategory": "protsessory", "mustMatch": "11400", "minPrice": 1200 },
+    { "name": "Core i3-12100F",       "query": "i3 12100f",       "subcategory": "protsessory", "mustMatch": "12100", "minPrice": 1000 },
+    { "name": "Ryzen 5 3600/3600X",   "query": "ryzen 5 3600",    "subcategory": "protsessory", "mustMatch": "(?<!\\d)3600x?\\b", "minPrice": 1200 },
+    { "name": "Ryzen 5 5600/5600X",   "query": "ryzen 5 5600",    "subcategory": "protsessory", "mustMatch": "(?<!\\d)5600x?\\b", "minPrice": 1800 },
+    { "name": "Ryzen 7 5700X",        "query": "ryzen 7 5700x",   "subcategory": "protsessory", "mustMatch": "5700x(?!3d)", "minPrice": 2500 },
+    { "name": "Ryzen 5 7500F",        "query": "ryzen 5 7500f",   "subcategory": "protsessory", "mustMatch": "7500\\s*f", "minPrice": 2500 },
+    { "name": "Ryzen 5 7600/7600X",   "query": "ryzen 5 7600",    "subcategory": "protsessory", "mustMatch": "(?<!\\d)7600x?\\b", "minPrice": 3000 },
+    { "name": "Core i5-10400F",       "query": "i5 10400f",       "subcategory": "protsessory", "mustMatch": "10400", "minPrice": 1000 },
+    { "name": "Core i5-12400F",       "query": "i5 12400f",       "subcategory": "protsessory", "mustMatch": "12400", "minPrice": 1800 },
+    { "name": "Core i5-13400F",       "query": "i5 13400f",       "subcategory": "protsessory", "mustMatch": "13400", "minPrice": 2800 },
+    { "name": "Core i5-12600K/KF",    "query": "i5 12600k",       "subcategory": "protsessory", "mustMatch": "12600\\s*kf?", "minPrice": 3000 },
+    { "name": "Ryzen 5 1600/1600AF",  "query": "ryzen 5 1600",    "subcategory": "protsessory", "mustMatch": "(?<!\\d)1600(af)?\\b", "minPrice": 500 },
+    { "name": "Ryzen 7 2700/2700X",   "query": "ryzen 7 2700",    "subcategory": "protsessory", "mustMatch": "(?<!\\d)2700x?\\b", "minPrice": 1000 },
+    { "name": "Ryzen 5 5500",         "query": "ryzen 5 5500",    "subcategory": "protsessory", "mustMatch": "(?<!\\d)5500\\b", "excludeMatch": "xt", "minPrice": 1500 },
+    { "name": "Ryzen 7 5700X3D",      "query": "5700x3d",         "subcategory": "protsessory", "mustMatch": "5700\\s*x3d", "minPrice": 5000 },
+    { "name": "Ryzen 5 8400F",        "query": "ryzen 5 8400f",   "subcategory": "protsessory", "mustMatch": "8400\\s*f", "minPrice": 2500 },
+    { "name": "Core i5-8400/8500",    "query": "i5 8400",         "subcategory": "protsessory", "mustMatch": "(?<!\\d)8[45]00(?!\\d)", "minPrice": 500 },
+    { "name": "Core i7-8700/8700K",   "query": "i7 8700",         "subcategory": "protsessory", "mustMatch": "(?<!\\d)8700k?(?!\\d)", "minPrice": 1500 },
+    { "name": "Core i7-9700/K/F",     "query": "i7 9700",         "subcategory": "protsessory", "mustMatch": "(?<!\\d)9700", "minPrice": 2500 },
+    { "name": "Core i3-10100F",       "query": "i3 10100f",       "subcategory": "protsessory", "mustMatch": "10100", "minPrice": 700 },
+    { "name": "Core i5-10600K/KF",    "query": "i5 10600k",       "subcategory": "protsessory", "mustMatch": "10600", "minPrice": 2000 },
+    { "name": "Core i7-10700/K/F",    "query": "i7 10700",        "subcategory": "protsessory", "mustMatch": "10700", "minPrice": 3000 },
+    { "name": "Core i5-14400F",       "query": "i5 14400f",       "subcategory": "protsessory", "mustMatch": "14400", "minPrice": 4000 },
+    { "name": "Core i7-12700/F/K",    "query": "i7 12700",        "subcategory": "protsessory", "mustMatch": "12700", "minPrice": 4500 },
+
+    { "name": "DDR4 16GB (2x8) 3200", "query": "ddr4 16gb 3200",  "subcategory": "moduli-pamyati", "mustMatch": "(?<!\\d)16\\s*(gb|гб|g\\b)|2\\s*[xх×*]\\s*8(?!\\d)", "excludeMatch": "(?<!\\d)32\\s*(gb|гб)|ddr5|2\\s*[xх×*]\\s*16|1\\s*[xх×*]\\s*16|однією|одной|одна планк|1 планк|планка 16|одною", "minPrice": 600 },
+    { "name": "DDR4 32GB (2x16)",     "query": "ddr4 32gb 3200",  "subcategory": "moduli-pamyati", "mustMatch": "(?<!\\d)32\\s*(gb|гб|g\\b)|2\\s*[xх×*]\\s*16", "excludeMatch": "ddr5|2\\s*[xх×*]\\s*8(?!\\d)|1\\s*[xх×*]\\s*32|однією|одной|1 планк|одна планк", "minPrice": 1500 },
+
+    { "name": "SSD NVMe 1TB",         "query": "ssd nvme 1tb",    "subcategory": "zhestkie-diski", "mustMatch": "(?<!\\d)1\\s*(tb|тб)|1000\\s*gb|1024\\s*gb", "excludeMatch": "(?<!\\d)[248]\\s*(tb|тб)|(?<!\\d)(128|240|250|256|480|500|512)\\s*(gb|гб|g\\b)|sata|2[.,]5", "minPrice": 1200 },
+    { "name": "SSD NVMe 512GB",       "query": "ssd nvme 512gb",  "subcategory": "zhestkie-diski", "mustMatch": "(?<!\\d)(500|512)\\s*(gb|гб)", "excludeMatch": "(?<!\\d)[1248]\\s*(tb|тб)|(?<!\\d)(128|240|250|256|1000|1024)\\s*(gb|гб|g\\b)|sata|2[.,]5", "minPrice": 600 },
+    { "name": "SSD NVMe 256GB",       "query": "ssd nvme 256gb",  "subcategory": "zhestkie-diski", "mustMatch": "(?<!\\d)(240|250|256)\\s*(gb|гб|g\\b)", "excludeMatch": "(?<!\\d)[1248]\\s*(tb|тб)|(?<!\\d)(120|128|480|500|512|1000|1024)\\s*(gb|гб|g\\b)|sata|2[.,]5", "minPrice": 400 },
+    { "name": "SSD SATA 1TB",         "query": "ssd sata 1tb",    "subcategory": "zhestkie-diski", "mustMatch": "^(?=.*(sata|2[.,]5))(?=.*((?<!\\d)1\\s*(tb|тб)|1000\\s*gb|1024\\s*gb))", "excludeMatch": "(?<!\\d)[248]\\s*(tb|тб)|(?<!\\d)(120|128|240|250|256|480|500|512)\\s*(gb|гб|g\\b)|nvme", "minPrice": 1000 },
+    { "name": "SSD SATA 480-512GB",   "query": "ssd sata 512gb",  "subcategory": "zhestkie-diski", "mustMatch": "^(?=.*(sata|2[.,]5))(?=.*(?<!\\d)(480|500|512)\\s*(gb|гб|g\\b))", "excludeMatch": "(?<!\\d)[1248]\\s*(tb|тб)|(?<!\\d)(120|128|240|250|256|1000|1024)\\s*(gb|гб|g\\b)|nvme", "minPrice": 500 },
+    { "name": "SSD SATA 240-256GB",   "query": "ssd sata 256gb",  "subcategory": "zhestkie-diski", "mustMatch": "^(?=.*(sata|2[.,]5))(?=.*(?<!\\d)(240|250|256)\\s*(gb|гб|g\\b))", "excludeMatch": "(?<!\\d)[1248]\\s*(tb|тб)|(?<!\\d)(120|128|480|500|512|1000|1024)\\s*(gb|гб|g\\b)|nvme", "minPrice": 300 },
+    { "name": "SSD Samsung 870 EVO 1TB", "query": "samsung 870 evo 1tb", "subcategory": "zhestkie-diski", "mustMatch": "^(?=.*8[67]0\\s*evo)(?=.*((?<!\\d)1\\s*(tb|тб)|1000\\s*gb))", "excludeMatch": "(?<!\\d)[248]\\s*(tb|тб)|(?<!\\d)(120|128|240|250|256|500|512)\\s*(gb|гб|g\\b)|qvo", "minPrice": 1000 },
+    { "name": "Samsung 970 EVO Plus 1TB", "query": "samsung 970 evo plus 1tb", "subcategory": "zhestkie-diski", "mustMatch": "970\\s*evo", "excludeMatch": "(?<!\\d)[248]\\s*(tb|тб)|(?<!\\d)(250|256|500|512)\\s*(gb|гб|g\\b)", "minPrice": 1200 },
+    { "name": "Samsung 980/990 Pro 1TB", "query": "samsung 990 pro", "subcategory": "zhestkie-diski", "mustMatch": "9[89]0\\s*pro", "excludeMatch": "(?<!\\d)[248]\\s*(tb|тб)|(?<!\\d)(250|256|500|512)\\s*(gb|гб|g\\b)", "minPrice": 1500 },
+
+    { "name": "MB AM4 B450",          "query": "b450",            "subcategory": "materinskie-platy", "mustMatch": "b450", "minPrice": 900 },
+    { "name": "MB AM4 B550",          "query": "b550",            "subcategory": "materinskie-platy", "mustMatch": "b550", "minPrice": 1500 },
+    { "name": "MB AM5 B650",          "query": "b650",            "subcategory": "materinskie-platy", "mustMatch": "b650", "minPrice": 2500 },
+    { "name": "MB LGA1700 B660/B760", "query": "b760",            "subcategory": "materinskie-platy", "mustMatch": "b[67]60", "minPrice": 1800 },
+    { "name": "MB AM4 X570",          "query": "x570",            "subcategory": "materinskie-platy", "mustMatch": "x570", "minPrice": 2500 },
+    { "name": "MB LGA1200 B460/B560", "query": "b560",            "subcategory": "materinskie-platy", "mustMatch": "b[45]60", "minPrice": 1500 },
+    { "name": "MB LGA1700 Z690/Z790", "query": "z790",            "subcategory": "materinskie-platy", "mustMatch": "z[67]90", "minPrice": 3000 },
+
+    { "name": "БЖ 650W Gold",         "query": "блок живлення 650w gold", "subcategory": "bloki-pitaniya", "mustMatch": "650", "mustContain": ["gold"], "minPrice": 1000 },
+    { "name": "БЖ 750W Gold",         "query": "блок живлення 750w gold", "subcategory": "bloki-pitaniya", "mustMatch": "750", "mustContain": ["gold"], "minPrice": 1300 },
+    { "name": "БЖ 850W Gold",         "query": "блок живлення 850w gold", "subcategory": "bloki-pitaniya", "mustMatch": "850", "mustContain": ["gold"], "minPrice": 1800 },
+    { "name": "Corsair RM750/RM850",  "query": "corsair rm",      "subcategory": "bloki-pitaniya", "mustMatch": "rm\\s*(750|850)", "minPrice": 1500 }
+  ]
+}
