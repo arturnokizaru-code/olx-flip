@@ -359,6 +359,9 @@ function Find-Deals($item, $raw, $settings, $seen, $history, $newPrice) {
             # Не вигідні теж беремо, якщо оголошення свіже: вони потрібні для стрічки "Нові оголошення".
             $isFresh = $c.Created -ge $now.AddHours(-$feedHours)
             if (-not $isDeal -and -not $isFresh) { continue }
+            # Показуємо лише прибуткові: на чому не заробити — того немає ні на сайті, ні на телефоні.
+            $minShow = if ($null -ne $settings.minShowProfitUah) { [double]$settings.minShowProfitUah } else { 1 }
+            if ($profit -lt $minShow) { continue }
 
             $warn = @()
             $w = Test-AnyMatch (($c.Title + ' ' + $c.Description).ToLower()) $settings.descriptionWarn
@@ -622,29 +625,34 @@ function Write-MobilePage($feed, $newIds, $settings, $pcFlips) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OLX: нові оголошення</title>
 <style>
-body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#f6f7f9;color:#1b1f24}
-.w{max-width:640px;margin:0 auto;padding:14px}
-h1{font-size:20px;margin:4px 0} .sub{color:#667;font-size:13px;margin-bottom:12px;line-height:1.4}
-h2{font-size:16px;margin:18px 0 8px}
-.c{display:flex;gap:10px;background:#fff;border:1px solid #e3e6ea;border-radius:12px;padding:8px;margin-bottom:8px;text-decoration:none;color:inherit}
-.c.f{border:2px solid #23a26d}
-.c img{width:96px;height:96px;object-fit:cover;border-radius:8px;background:#eee;flex:none}
-.b{min-width:0;display:flex;flex-direction:column;gap:2px}
-.i{font-size:11px;text-transform:uppercase;color:#556;letter-spacing:.03em}
-.t{font-size:14px;font-weight:600;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.p{font-size:17px;font-weight:700}
-.g{color:#1a8f5c;font-weight:600;font-size:13px} .r{color:#b03a2e;font-weight:600;font-size:13px}
-.m{color:#667;font-size:12px} .x{color:#b4571c;font-size:12px}
-.n{background:#23a26d;color:#fff;border-radius:4px;padding:0 5px;font-size:11px;margin-right:4px}
+:root{color-scheme:dark;--bg:#0b0d12;--card:#151922;--card2:#1b2029;--line:#262c38;--txt:#e7eaf0;--mut:#7d8799;--g:#3ddc84;--g2:#22c55e;--warn:#f5a524;--red:#ff6b6b;--violet:#a78bfa}
+*{box-sizing:border-box}
+body{font-family:-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;color:var(--txt);-webkit-font-smoothing:antialiased;
+ background:radial-gradient(600px 300px at 0% -10%,rgba(61,220,132,.12),transparent 60%),radial-gradient(500px 260px at 100% 0%,rgba(122,162,255,.10),transparent 60%),var(--bg);background-attachment:fixed;min-height:100vh}
+.w{max-width:640px;margin:0 auto;padding:16px 12px 40px}
+h1{font-size:22px;margin:4px 0 6px;font-weight:800;letter-spacing:-.02em;background:linear-gradient(90deg,#fff,#c8f7dc 50%,var(--g));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mut);font-size:13px;margin-bottom:14px;line-height:1.5}
+h2{font-size:15px;margin:22px 0 10px;color:var(--txt);letter-spacing:-.01em}
+.c{display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;margin-bottom:10px;text-decoration:none;color:inherit;transition:transform .15s}
+.c:active{transform:scale(.985)}
+.c.f{border-color:rgba(61,220,132,.55);box-shadow:0 0 0 1px rgba(61,220,132,.2),0 8px 24px rgba(34,197,94,.08)}
+.c img{width:100px;height:100px;object-fit:cover;border-radius:12px;background:#0f1218;flex:none}
+.b{min-width:0;display:flex;flex-direction:column;gap:3px}
+.i{font-size:10.5px;text-transform:uppercase;color:var(--violet);letter-spacing:.07em;font-weight:700}
+.t{font-size:14px;font-weight:600;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.p{font-size:19px;font-weight:800;letter-spacing:-.02em}
+.g{color:var(--g);font-weight:700;font-size:12.5px} .r{color:var(--red);font-weight:700;font-size:12.5px}
+.m{color:var(--mut);font-size:12px} .x{color:var(--warn);font-size:12px}
+.n{background:var(--g2);color:#04110a;border-radius:999px;padding:1px 7px;font-size:10px;font-weight:800;margin-right:5px;letter-spacing:.02em}
 </style></head><body><div class="w">
-<h1>Нові оголошення OLX</h1>
+<h1>⚡ Нові оголошення OLX</h1>
 <div class="sub">Оновлено $((Get-Date).ToString('dd.MM HH:mm')) · за останні $hours год: $($feed.Count) · нових з минулого скану: $($newIds.Count)<br>
 Зелена рамка — вигідно перепродати. Натисніть картку, щоб відкрити OLX.</div>
 "@)
     $groups = @(
         @{ title = '🔥 Вигідні'; list = @($feed | Where-Object isFlip | Sort-Object perDay -Descending) },
         @{ title = '🧩 Розбір ПК на запчастини'; list = @($pcFlips | Select-Object -First 15) },
-        @{ title = 'Усі нові (найсвіжіші зверху)'; list = @($feed | Where-Object { -not $_.isFlip }) }
+        @{ title = 'Інші прибуткові (найсвіжіші зверху)'; list = @($feed | Where-Object { -not $_.isFlip }) }
     )
     foreach ($g in $groups) {
         if (-not $g.list.Count) { continue }
@@ -652,7 +660,7 @@ h2{font-size:16px;margin:18px 0 8px}
         foreach ($d in $g.list) {
             $img = if ($d.photo) { "<img src='$(ConvertTo-HtmlSafe $d.photo)' loading='lazy' alt=''>" } else { "<img alt=''>" }
             $new = if ($newIds.ContainsKey($d.id)) { "<span class='n'>NEW</span>" } else { '' }
-            if ($d.droppedFrom) { $new += "<span class='n' style='background:#b4571c'>📉 було $(Format-Uah $d.droppedFrom)</span>" }
+            if ($d.droppedFrom) { $new += "<span class='n' style='background:var(--warn)'>📉 було $(Format-Uah $d.droppedFrom)</span>" }
             $pcls = if ($d.profit -gt 0) { 'g' } else { 'r' }
             $warn = if ($d.warnings) { "<div class='x'>⚠ $(ConvertTo-HtmlSafe $d.warnings)</div>" } else { '' }
             $deliv = if ($d.delivery) { ' · OLX доставка' } else { '' }
