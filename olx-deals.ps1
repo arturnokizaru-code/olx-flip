@@ -901,6 +901,7 @@ function Invoke-Scan([bool]$openReport) {
     $history = Read-History
 
     $items = @($cfg.items | Where-Object {
+        ($_.enabled -ne $false) -and    # модель вимкнено в налаштуваннях на сайті
         (-not $Only -or $_.name -like "*$Only*") -and
         (-not $s.maxBuyPrice -or -not $_.minPrice -or $_.minPrice -le $s.maxBuyPrice)
     })
