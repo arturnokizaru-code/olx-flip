@@ -657,7 +657,8 @@ details.rest summary{cursor:pointer;color:var(--mut);font-size:14px;font-weight:
 details.rest summary::-webkit-details-marker{display:none}
 </style></head><body><div class="w">
 <h1>⚡ OLX: що купувати</h1>
-<div class="sub">Оновлено $((Get-Date).ToString('dd.MM HH:mm')). Натисніть картку, щоб відкрити оголошення.</div>
+<div class="sub">Оновлено $((Get-Date).ToString('dd.MM HH:mm')). Натисніть картку, щоб відкрити оголошення.<br>
+<a href="./" style="color:#7aa2ff;font-weight:700">🔄 Сканувати зараз / повний сайт →</a></div>
 "@)
     $hotP = if ($settings.notify.hotMinProfit) { $settings.notify.hotMinProfit } else { 1500 }
     $hotD = if ($settings.notify.hotMinPerDay) { $settings.notify.hotMinPerDay } else { 300 }

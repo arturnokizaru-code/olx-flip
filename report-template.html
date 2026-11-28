@@ -167,6 +167,28 @@
   details.more summary::before { content: "▸ "; }
   details.more[open] summary::before { content: "▾ "; }
   details.more div { margin-top: 4px; line-height: 1.55; }
+
+  /* ---------- запуск скану з сайту ---------- */
+  .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+  .scanbtn { font: inherit; font-size: 14px; font-weight: 800; padding: 10px 16px; border-radius: 11px; border: 0; cursor: pointer; color: #04110a;
+             background: linear-gradient(180deg, #4ee69a, var(--g2)); box-shadow: 0 6px 20px rgba(34, 197, 94, .25); white-space: nowrap; }
+  .scanbtn:hover { filter: brightness(1.08); }
+  .scanbtn:disabled { filter: grayscale(.6) brightness(.8); cursor: wait; }
+  #scanStatus { margin-top: 8px; min-height: 18px; }
+  #scanStatus a { color: var(--blue); }
+  .newbar { margin-top: 10px; padding: 9px 12px; border-radius: 10px; background: rgba(122, 162, 255, .1); border: 1px solid rgba(122, 162, 255, .3); color: var(--txt); font-size: 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .newbar button { font: inherit; font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 8px; border: 1px solid var(--line2); background: var(--card2); color: var(--txt); cursor: pointer; }
+  .newbar button.pri { background: var(--blue); color: #0b1020; border-color: transparent; }
+  .modal { position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, .65); display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .modal[hidden] { display: none; }
+  .mbox { width: min(560px, 100%); max-height: 90vh; overflow: auto; background: var(--card); border: 1px solid var(--line2); border-radius: 16px; padding: 20px 22px; box-shadow: 0 30px 80px rgba(0, 0, 0, .6); }
+  .mbox h3 { margin: 0 0 10px; font-size: 18px; }
+  .mbox ol { padding-left: 20px; line-height: 1.7; color: var(--txt2); font-size: 14px; margin: 0 0 12px; }
+  .mbox ol b { color: var(--txt); }
+  .mbox input { width: 100%; font: inherit; color: var(--txt); padding: 10px 12px; border: 1px solid var(--line2); border-radius: 10px; background: var(--bg2); margin: 4px 0 12px; }
+  .mbox .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .mbox button { font: inherit; font-weight: 700; padding: 9px 14px; border-radius: 10px; border: 1px solid var(--line2); background: var(--card2); color: var(--txt); cursor: pointer; }
+  .mbox button.pri { background: linear-gradient(180deg, #4ee69a, var(--g2)); color: #04110a; border-color: transparent; }
   ::-webkit-scrollbar { width: 10px; height: 10px; }
   ::-webkit-scrollbar-thumb { background: var(--line2); border-radius: 10px; border: 2px solid var(--bg); }
   ::-webkit-scrollbar-track { background: transparent; }
@@ -180,9 +202,35 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>Вигідні оголошення на OLX</h1>
-  <div class="sub" id="sub"></div>
+  <div class="topbar">
+    <div>
+      <h1>Вигідні оголошення на OLX</h1>
+      <div class="sub" id="sub"></div>
+    </div>
+    <button class="scanbtn" id="scanBtn" type="button">🔄 Сканувати зараз</button>
+  </div>
+  <div class="sub" id="scanStatus"></div>
   <div class="hero" id="kpis"></div>
+
+  <div class="modal" id="tokModal" hidden>
+    <div class="mbox">
+      <h3>🔑 Один раз: ключ для запуску скану</h3>
+      <ol>
+        <li>Відкрийте <a id="tokLink" target="_blank" rel="noopener"><b>створення ключа на GitHub</b></a> (увійдіть, якщо попросить).</li>
+        <li><b>Token name:</b> OLX Flip · <b>Expiration:</b> оберіть найдовший термін.</li>
+        <li><b>Repository access:</b> Only select repositories → <b id="tokRepo">olx-flip</b>.</li>
+        <li><b>Permissions → Repository permissions → Actions:</b> Read and write.</li>
+        <li>Натисніть <b>Generate token</b>, скопіюйте ключ і вставте нижче.</li>
+      </ol>
+      <input id="tokInput" type="password" autocomplete="off" placeholder="github_pat_…">
+      <div class="row">
+        <button class="pri" id="tokSave" type="button">Зберегти і запустити скан</button>
+        <button id="tokCancel" type="button">Скасувати</button>
+      </div>
+      <p class="sub" style="margin-top:12px">Ключ зберігається лише в цьому браузері (на цьому пристрої) і дозволяє тільки запускати скан у вашому репозиторії.
+        На телефоні його треба буде вставити окремо.</p>
+    </div>
+  </div>
 
   <div class="tabs">
     <button class="tab on" data-tab="list">🔥 Купувати <span id="buyCount"></span></button>
@@ -219,7 +267,7 @@
       <label>Прибуток від <input type="number" id="minp" step="100"> грн</label>
       <label class="deals-only"><input type="checkbox" id="onlyFlip" checked> лише вигідні</label>
       <label class="feed-only" hidden><input type="checkbox" id="feedProfit"> лише з прибутком</label>
-      <label><input type="checkbox" id="onlyNew"> лише нові з минулого скану</label>
+      <label><input type="checkbox" id="onlyNew"> лише нові для мене</label>
       <label><input type="checkbox" id="onlyDelivery"> лише з OLX доставкою</label>
       <label><input type="checkbox" id="showHidden"> показати сховані</label>
       </div>
@@ -316,6 +364,23 @@
   var PCS = DATA.partOut || [];
   var PC_ITEM = { name: 'Розбір ПК', category: 'ПК', median: 0, maxBuy: 0 };
   PCS.forEach(function (d) { d._item = PC_ITEM; BYID[d.id] = d; });
+
+  // ---------- "нове для вас": що з'явилось після вашого минулого перегляду
+  // Нове = чого не було у знімку з вашого минулого візиту. Позначки тримаються, доки не натиснете
+  // "Переглянуто" (автооновлення сторінки їх не скидає). Перший візит — позначок немає.
+  var NEWFOR = {}, hasSnapshot = Array.isArray(state.visitSeen);
+  (function () {
+    var ids = ALL.concat(PCS).map(function (d) { return d.id; });
+    if (!hasSnapshot) { state.visitSeen = ids; state.visitAt = Date.now(); save(); return; }
+    var seen = {}; state.visitSeen.forEach(function (id) { seen[id] = 1; });
+    ids.forEach(function (id) { if (!seen[id]) NEWFOR[id] = 1; });
+  })();
+  function isNewForYou(d) { return hasSnapshot ? !!NEWFOR[d.id] : !!d.isNew; }
+  function markSeen() {
+    state.visitSeen = ALL.concat(PCS).map(function (d) { return d.id; });
+    state.visitAt = Date.now(); save();
+    NEWFOR = {}; renderList(); renderPcs(); toast('Позначено переглянутим');
+  }
   var cats = [];
   DATA.items.forEach(function (it) { if (cats.indexOf(it.category) < 0) cats.push(it.category); });
   cats.forEach(function (c) { var o = document.createElement('option'); o.value = c; o.textContent = c; $('cat').appendChild(o); });
@@ -340,6 +405,12 @@
         '<div class="best">Найкраще зараз: <a href="' + esc(best.url) + '" target="_blank" rel="noopener">' + esc(best.item) + '</a> за ' + uah(best.price) +
         ' грн → заробіток <b style="color:var(--g)">+' + uah(best.profit) + ' грн</b>, ' + esc(best.city) + '</div>';
     }
+    var newFlips = flips.filter(isNewForYou).length;
+    var newPcs = PCS.filter(function (d) { return d.isFlip && isNewForYou(d); }).length;
+    if (hasSnapshot && (newFlips + newPcs)) {
+      html += '<div class="newbar">🆕 Поки вас не було: <b>' + (newFlips + newPcs) + '</b> нових вигідних' +
+        ' <button class="pri" type="button" data-nb="show">Показати лише нові</button><button type="button" data-nb="seen">✓ Переглянуто</button></div>';
+    }
     html += '<div class="legend"><span>🔥 ТОП — великий заробіток і швидкий продаж</span><span>✅ ВИГІДНО — заробіток від ' + uah(S.minProfit) + ' грн</span>' +
       '<span>⚠ РИЗИК — є підозрілі ознаки</span><span>МАЛО ПРИБУТКУ — дешевше ринку, але заробіток малий</span></div>';
     $('kpis').innerHTML = html;
@@ -347,6 +418,12 @@
     var open = state.ledger.filter(function (l) { return !l.sold; }).length;
     $('ledgerCount').textContent = state.ledger.length ? '(' + open + ' в роботі)' : '';
   }
+
+  $('kpis').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-nb]'); if (!b) return;
+    if (b.getAttribute('data-nb') === 'seen') { $('onlyNew').checked = false; state.filters.onlyNew = false; markSeen(); return; }
+    switchTab('list'); $('onlyNew').checked = true; state.filters.onlyNew = true; save(); renderList();
+  });
 
   // Кнопки категорій замість випадаючого списку.
   function renderChips() {
@@ -402,7 +479,7 @@
         if (d.isDeal === false) return false;
         if ($('onlyFlip').checked && !d.isFlip) return false;
       }
-      if ($('onlyNew').checked && !d.isNew) return false;
+      if ($('onlyNew').checked && !isNewForYou(d)) return false;
       if ($('onlyDelivery').checked && !d.delivery) return false;
       if (cat && d._item.category !== cat) return false;
       if (d.price > budget || d.profit < minp) return false;
@@ -441,7 +518,7 @@
     return '<div class="' + cls + '" data-id="' + esc(d.id) + '">' +
       '<a class="img" href="' + esc(d.url) + '" target="_blank" rel="noopener">' + img +
         '<span class="ribbon ' + t + '">' + TIER_TXT[t] + '</span>' +
-        (d.isNew ? '<span class="chipnew">НОВЕ</span>' : '') +
+        (isNewForYou(d) ? '<span class="chipnew">🆕 НОВЕ</span>' : '') +
         (d.droppedFrom ? '<span class="chipdrop">📉 знижено</span>' : '') + '</a>' +
       '<div class="b">' +
         '<div class="it">' + esc(d.item) + '</div>' +
@@ -535,7 +612,7 @@
     var t = tier(d);
     return '<div class="card ' + t + (d.isFlip ? ' flip' : '') + (inLedger ? ' bought' : '') + '" data-id="' + esc(d.id) + '">' +
       '<a class="img" href="' + esc(d.url) + '" target="_blank" rel="noopener">' + (d.photo ? '<img src="' + esc(d.photo) + '" loading="lazy" alt="">' : '<img alt="">') +
-        '<span class="ribbon ' + t + '">' + TIER_TXT[t] + '</span>' + (d.isNew ? '<span class="chipnew">НОВЕ</span>' : '') + '</a>' +
+        '<span class="ribbon ' + t + '">' + TIER_TXT[t] + '</span>' + (isNewForYou(d) ? '<span class="chipnew">🆕 НОВЕ</span>' : '') + '</a>' +
       '<div class="b">' +
         '<div class="it">Розбір ПК</div>' +
         '<a class="t" href="' + esc(d.url) + '" target="_blank" rel="noopener">' + esc(d.title) + '</a>' +
@@ -736,6 +813,87 @@
   document.querySelectorAll('.tab').forEach(function (t) { t.addEventListener('click', function () { switchTab(t.getAttribute('data-tab')); }); });
 
   renderList(); renderPcs(); renderLedger(); renderMarket();
+  // ---------- запуск скану з сайту (GitHub Actions)
+  // Сайт на github.io знає свій репозиторій з адреси: ЛОГІН.github.io/РЕПОЗИТОРІЙ/.
+  var GH = (function () {
+    if (!/\.github\.io$/.test(location.hostname)) return null;
+    var repo = location.pathname.split('/').filter(Boolean)[0];
+    return repo ? { owner: location.hostname.split('.')[0], repo: repo } : null;
+  })();
+  var TOKEN_KEY = 'olxflip.ghToken', SCAN_KEY = 'olxflip.scanStartedAt';
+  function ghApi(path, opt) {
+    opt = opt || {};
+    var h = { 'Accept': 'application/vnd.github+json' }, t = localStorage.getItem(TOKEN_KEY);
+    if (t) h.Authorization = 'Bearer ' + t;
+    if (opt.body) h['Content-Type'] = 'application/json';
+    opt.headers = h;
+    return fetch('https://api.github.com/repos/' + GH.owner + '/' + GH.repo + path, opt);
+  }
+  function scanStatus(html) { $('scanStatus').innerHTML = html; }
+  function openTokenModal() {
+    $('tokLink').href = 'https://github.com/settings/personal-access-tokens/new?name=OLX%20Flip&description=' +
+      encodeURIComponent('Запуск скану OLX Flip з сайту') + '&target_name=' + encodeURIComponent(GH.owner) + '&expires_in=366&actions=write';
+    $('tokRepo').textContent = GH.repo;
+    $('tokInput').value = ''; $('tokModal').hidden = false; $('tokInput').focus();
+  }
+  $('tokCancel').addEventListener('click', function () { $('tokModal').hidden = true; });
+  $('tokSave').addEventListener('click', function () {
+    var v = $('tokInput').value.trim();
+    if (!/^(github_pat_|ghp_)/.test(v)) { toast('Схоже, це не ключ GitHub — він починається з github_pat_'); return; }
+    localStorage.setItem(TOKEN_KEY, v); $('tokModal').hidden = true; startScan();
+  });
+
+  function startScan() {
+    if (!GH) { toast('Кнопка працює на сайті в інтернеті (github.io), а не у файлі на комп\'ютері'); return; }
+    if (!localStorage.getItem(TOKEN_KEY)) { openTokenModal(); return; }
+    $('scanBtn').disabled = true; scanStatus('⏳ Запускаю скан…');
+    var startedAt = Date.now();
+    ghApi('/actions/workflows/olx-flip.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main' }) })
+      .then(function (r) {
+        if (r.status === 204) { localStorage.setItem(SCAN_KEY, String(startedAt)); pollScan(); return; }
+        $('scanBtn').disabled = false;
+        if (r.status === 401 || r.status === 403 || r.status === 404) {
+          localStorage.removeItem(TOKEN_KEY);
+          scanStatus('❌ Ключ не підходить (код ' + r.status + '). Перевірте, що в ньому вибрано репозиторій ' + esc(GH.repo) +
+            ' і дозвіл Actions: Read and write. <a href="#" id="retok">Вставити інший ключ</a>');
+          var a = $('retok'); if (a) a.addEventListener('click', function (e) { e.preventDefault(); openTokenModal(); });
+        } else scanStatus('❌ GitHub відповів кодом ' + r.status + '. Спробуйте ще раз за хвилину.');
+      })
+      .catch(function () { $('scanBtn').disabled = false; scanStatus('❌ Немає з\'єднання з GitHub. Перевірте інтернет.'); });
+  }
+  $('scanBtn').addEventListener('click', startScan);
+
+  // Стежимо за запуском: у черзі → сканує → публікує → перезавантажуємо сторінку зі свіжими даними.
+  function pollScan() {
+    var startedAt = +localStorage.getItem(SCAN_KEY);
+    if (!startedAt || !GH) return;
+    if (Date.now() - startedAt > 20 * 60000) { localStorage.removeItem(SCAN_KEY); $('scanBtn').disabled = false; scanStatus(''); return; }
+    $('scanBtn').disabled = true;
+    ghApi('/actions/runs?per_page=5&event=workflow_dispatch').then(function (r) { return r.json(); }).then(function (j) {
+      var run = (j.workflow_runs || []).filter(function (x) { return new Date(x.created_at).getTime() >= startedAt - 90000; })
+        .sort(function (a, b) { return new Date(a.created_at) - new Date(b.created_at); })[0];
+      var secs = Math.round((Date.now() - startedAt) / 1000), tm = Math.floor(secs / 60) + ':' + ('0' + secs % 60).slice(-2);
+      if (!run) { scanStatus('⏳ Скан запущено, чекаю, поки GitHub його візьме… ' + tm); }
+      else if (run.status !== 'completed') {
+        scanStatus((run.status === 'queued' ? '⏳ У черзі на GitHub… ' : '⚙️ Сканую OLX (зазвичай 3–4 хв)… ') + tm +
+          ' · <a href="' + esc(run.html_url) + '" target="_blank" rel="noopener">деталі</a>');
+      } else if (run.conclusion === 'success') {
+        scanStatus('✅ Скан готовий, оновлюю сторінку…');
+        localStorage.removeItem(SCAN_KEY);
+        // GitHub Pages віддає нову версію з невеликою затримкою.
+        setTimeout(function () { location.replace(location.pathname + '?t=' + Date.now()); }, 25000);
+        return;
+      } else {
+        localStorage.removeItem(SCAN_KEY); $('scanBtn').disabled = false;
+        scanStatus('❌ Скан завершився з помилкою. <a href="' + esc(run.html_url) + '" target="_blank" rel="noopener">Подивитись на GitHub</a>');
+        return;
+      }
+      setTimeout(pollScan, 10000);
+    }).catch(function () { setTimeout(pollScan, 15000); });
+  }
+  if (!GH) $('scanBtn').title = 'Працює на сайті github.io';
+  pollScan();   // якщо сторінку перезавантажили посеред скану — продовжуємо стежити
+
   // Нова версія інтерфейсу: один раз відкриваємо головну вкладку "Купувати" і скидаємо старе сортування.
   if (state.ui !== 2) { state.ui = 2; state.tab = 'list'; delete state.filters.sort_list; save(); }
   switchTab(state.tab || 'list');
