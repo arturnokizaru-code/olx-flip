@@ -592,6 +592,8 @@ function Write-Report($results, $settings, $pcs) {
             maxBuyPrice = $settings.maxBuyPrice; minProfit = $rs.minProfitUah; minRoi = $rs.minRoiPercent
             sellBelow = $rs.sellBelowMedianPercent; fee = $rs.feePercent; fixedCost = $rs.fixedCostUah
             historyDays = $settings.historyDays
+            hotProfit = $(if ($settings.notify.hotMinProfit) { $settings.notify.hotMinProfit } else { 1500 })
+            hotPerDay = $(if ($settings.notify.hotMinPerDay) { $settings.notify.hotMinPerDay } else { 300 })
             feedHours = $(if ($settings.feedHours) { $settings.feedHours } else { 48 })
             refreshMinutes = $(if ($settings.autoRefreshMinutes) { $settings.autoRefreshMinutes } else { 20 })
         }
@@ -617,7 +619,7 @@ function Format-Posted([string]$iso) {
     return $d.ToString('dd.MM HH:mm')
 }
 
-function Write-MobilePage($feed, $newIds, $settings, $pcFlips) {
+function Write-MobilePage($feed, $newIds, $settings, $pcFlips, $allFlips) {
     $hours = $settings.feedHours
     $sb = New-Object System.Text.StringBuilder
     [void]$sb.Append(@"
@@ -643,39 +645,68 @@ h2{font-size:15px;margin:22px 0 10px;color:var(--txt);letter-spacing:-.01em}
 .p{font-size:19px;font-weight:800;letter-spacing:-.02em}
 .g{color:var(--g);font-weight:700;font-size:12.5px} .r{color:var(--red);font-weight:700;font-size:12.5px}
 .m{color:var(--mut);font-size:12px} .x{color:var(--warn);font-size:12px}
-.n{background:var(--g2);color:#04110a;border-radius:999px;padding:1px 7px;font-size:10px;font-weight:800;margin-right:5px;letter-spacing:.02em}
+.n{background:var(--blue,#7aa2ff);color:#0b1020;border-radius:999px;padding:1px 7px;font-size:10px;font-weight:800;margin-left:5px}
+.rb{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:800;letter-spacing:.03em;width:fit-content}
+.rb.top{background:linear-gradient(90deg,#ff9f43,#ff5e57);color:#1a0700} .rb.good{background:var(--g2);color:#04110a} .rb.meh{background:var(--card2);color:var(--mut);border:1px solid var(--line)}
+.c.top{border-color:rgba(255,140,70,.55);box-shadow:0 0 0 1px rgba(255,140,70,.2)}
+.bs{font-size:13px;color:var(--mut)} .bs b{color:var(--txt);font-size:15px}
+.e{font-size:20px;font-weight:900;color:var(--g);letter-spacing:-.02em} .e.low{font-size:16px;color:var(--mut)}
+.hero{padding:14px;border-radius:16px;border:1px solid rgba(61,220,132,.3);background:linear-gradient(135deg,rgba(61,220,132,.14),transparent 70%),var(--card);margin-bottom:8px}
+.hero .big{font-size:18px;font-weight:800} .hero .big em{font-style:normal;color:var(--g)}
+details.rest summary{cursor:pointer;color:var(--mut);font-size:14px;font-weight:700;padding:10px 0;list-style:none}
+details.rest summary::-webkit-details-marker{display:none}
 </style></head><body><div class="w">
-<h1>⚡ Нові оголошення OLX</h1>
-<div class="sub">Оновлено $((Get-Date).ToString('dd.MM HH:mm')) · за останні $hours год: $($feed.Count) · нових з минулого скану: $($newIds.Count)<br>
-Зелена рамка — вигідно перепродати. Натисніть картку, щоб відкрити OLX.</div>
+<h1>⚡ OLX: що купувати</h1>
+<div class="sub">Оновлено $((Get-Date).ToString('dd.MM HH:mm')). Натисніть картку, щоб відкрити оголошення.</div>
 "@)
-    $groups = @(
-        @{ title = '🔥 Вигідні'; list = @($feed | Where-Object isFlip | Sort-Object perDay -Descending) },
-        @{ title = '🧩 Розбір ПК на запчастини'; list = @($pcFlips | Select-Object -First 15) },
-        @{ title = 'Інші прибуткові (найсвіжіші зверху)'; list = @($feed | Where-Object { -not $_.isFlip }) }
-    )
-    foreach ($g in $groups) {
-        if (-not $g.list.Count) { continue }
-        [void]$sb.Append("<h2>$($g.title) ($($g.list.Count))</h2>")
-        foreach ($d in $g.list) {
-            $img = if ($d.photo) { "<img src='$(ConvertTo-HtmlSafe $d.photo)' loading='lazy' alt=''>" } else { "<img alt=''>" }
-            $new = if ($newIds.ContainsKey($d.id)) { "<span class='n'>NEW</span>" } else { '' }
-            if ($d.droppedFrom) { $new += "<span class='n' style='background:var(--warn)'>📉 було $(Format-Uah $d.droppedFrom)</span>" }
-            $pcls = if ($d.profit -gt 0) { 'g' } else { 'r' }
-            $warn = if ($d.warnings) { "<div class='x'>⚠ $(ConvertTo-HtmlSafe $d.warnings)</div>" } else { '' }
-            $deliv = if ($d.delivery) { ' · OLX доставка' } else { '' }
-            [void]$sb.Append(@"
-<a class="c$(if ($d.isFlip) { ' f' })" href="$(ConvertTo-HtmlSafe $d.url)">$img<div class="b">
-<div class="i">$new$(ConvertTo-HtmlSafe $d.item)</div>
-<div class="t">$(ConvertTo-HtmlSafe $d.title)</div>
-<div class="p">$(Format-Uah $d.price) грн</div>
-<div class="$pcls">Прибуток ≈ $(Format-Uah $d.profit) грн · $(if ($d.kind -eq 'pc') { 'деталі: ' + (ConvertTo-HtmlSafe (($d.parts | ForEach-Object { $_.name }) -join ' + ')) } else { 'ринок ' + (Format-Uah $d.median) + ' · продається ~' + $d.daysToSell + ' дн.' })</div>
-<div class="m">$(Format-Posted $d.created) · $(ConvertTo-HtmlSafe $d.city)$deliv</div>$warn
-</div></a>
-"@)
-        }
+    $hotP = if ($settings.notify.hotMinProfit) { $settings.notify.hotMinProfit } else { 1500 }
+    $hotD = if ($settings.notify.hotMinPerDay) { $settings.notify.hotMinPerDay } else { 300 }
+    # Як і на сайті: усі вигідні, що зараз у продажу (не лише за останні години).
+    $buy = @($allFlips | Sort-Object perDay -Descending)
+    $pcs = @($pcFlips | Select-Object -First 10)
+    $rest = @($feed | Where-Object { -not $_.isFlip })
+    $all = @($buy) + @($pcs)
+    if ($all.Count) {
+        $best = $all | Sort-Object perDay -Descending | Select-Object -First 1
+        [void]$sb.Append("<div class='hero'><div class='big'>Варто купити: <em>$($all.Count)</em></div><div class='bs'>Найкраще: <b>$(ConvertTo-HtmlSafe $best.item)</b> за $(Format-Uah $best.price) → <span style='color:var(--g);font-weight:800'>+$(Format-Uah $best.profit) грн</span></div></div>")
+    } else {
+        [void]$sb.Append("<div class='hero'><div class='big'>Зараз нічого вигідного немає 🤷</div><div class='bs'>Щойно з'явиться — прийде в Telegram.</div></div>")
     }
-    if (-not $feed.Count) { [void]$sb.Append("<div class='sub'>Нових оголошень поки немає.</div>") }
+
+    $cardHtml = {
+        param($d)
+        $isTop = $d.isFlip -and $d.profit -ge $hotP -and $d.perDay -ge $hotD
+        $t = if ($isTop) { 'top' } elseif ($d.isFlip) { 'good' } else { 'meh' }
+        $label = @{ top = '🔥 ТОП'; good = '✅ ВИГІДНО'; meh = 'мало прибутку' }[$t]
+        $img = if ($d.photo) { "<img src='$(ConvertTo-HtmlSafe $d.photo)' loading='lazy' alt=''>" } else { "<img alt=''>" }
+        $new = if ($newIds.ContainsKey($d.id)) { "<span class='n'>НОВЕ</span>" } else { '' }
+        $warn = if ($d.warnings) { "<div class='x'>⚠ $(ConvertTo-HtmlSafe $d.warnings)</div>" } else { '' }
+        $sellLbl = if ($d.kind -eq 'pc') { 'деталі' } else { 'продати' }
+        $item = if ($d.kind -eq 'pc') { 'Розбір ПК' } else { $d.item }
+@"
+<a class="c $t" href="$(ConvertTo-HtmlSafe $d.url)">$img<div class="b">
+<div><span class="rb $t">$label</span>$new</div>
+<div class="i">$(ConvertTo-HtmlSafe $item)</div>
+<div class="t">$(ConvertTo-HtmlSafe $d.title)</div>
+<div class="bs">купити <b>$(Format-Uah $d.price)</b> → $sellLbl ≈ $(Format-Uah $d.sale)</div>
+<div class="e$(if (-not $d.isFlip) { ' low' })">+$(Format-Uah $d.profit) грн</div>
+<div class="m">📍 $(ConvertTo-HtmlSafe $d.city) · 🕒 $(Format-Posted $d.created)</div>$warn
+</div></a>
+"@
+    }
+    if ($buy.Count) {
+        [void]$sb.Append("<h2>🔥 Купувати ($($buy.Count))</h2>")
+        foreach ($d in $buy) { [void]$sb.Append((& $cardHtml $d)) }
+    }
+    if ($pcs.Count) {
+        [void]$sb.Append("<h2>🧩 Розбір ПК ($($pcs.Count))</h2>")
+        foreach ($d in $pcs) { [void]$sb.Append((& $cardHtml $d)) }
+    }
+    if ($rest.Count) {
+        [void]$sb.Append("<details class='rest'><summary>▸ Інші прибуткові, але з малим заробітком ($($rest.Count))</summary>")
+        foreach ($d in $rest) { [void]$sb.Append((& $cardHtml $d)) }
+        [void]$sb.Append('</details>')
+    }
     [void]$sb.Append('</div></body></html>')
     [IO.File]::WriteAllText($MobileFile, $sb.ToString(), (New-Object Text.UTF8Encoding $true))
 }
@@ -782,7 +813,8 @@ function Send-Notifications($s, $candidates, $lookup, $feedCount) {
     }
     $tgOn = [bool]($s.telegramBotToken -and $s.telegramChatId)
 
-    $hot = @($candidates | Where-Object { $_.profit -ge $hotProfit -or $_.perDay -ge $hotPerDay } | Sort-Object perDay -Descending)
+    # "Гаряча" = і великий заробіток, і швидкий продаж (так само, як мітка 🔥 ТОП на сайті).
+    $hot = @($candidates | Where-Object { $_.profit -ge $hotProfit -and $_.perDay -ge $hotPerDay } | Sort-Object perDay -Descending)
     $sentHot = @()
     if (-not $quiet) { $sentHot = @($hot | Select-Object -First $maxHot) }
     $sentIds = @{}; foreach ($d in $sentHot) { $sentIds[$d.id] = 1 }
@@ -932,7 +964,7 @@ function Invoke-Scan([bool]$openReport) {
 
     $newIds = @{}; foreach ($d in $allDeals) { if ($d.isNew) { $newIds[$d.id] = 1 } }
     foreach ($d in $pcs) { if ($d.isNew) { $newIds[$d.id] = 1 } }
-    Write-MobilePage $feed $newIds $s $pcFlips
+    Write-MobilePage $feed $newIds $s $pcFlips $flips
 
     $lookup = @{}; foreach ($d in (@($allDeals) + @($pcs))) { $lookup[$d.id] = $d }
     $note = Send-Notifications $s $candidates $lookup $feed.Count
