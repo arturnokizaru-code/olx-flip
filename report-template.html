@@ -190,6 +190,18 @@
   .mbox button { font: inherit; font-weight: 700; padding: 9px 14px; border-radius: 10px; border: 1px solid var(--line2); background: var(--card2); color: var(--txt); cursor: pointer; }
   .mbox button.pri { background: linear-gradient(180deg, #4ee69a, var(--g2)); color: #04110a; border-color: transparent; }
 
+  /* ---------- вже написав ---------- */
+  .sentnote { font-size: 12px; font-weight: 700; color: var(--blue); }
+  .slist { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+  .srow { display: flex; gap: 14px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 10px 12px; }
+  .srow img { width: 84px; height: 84px; object-fit: cover; border-radius: 10px; background: #0f1218; flex: none; }
+  .srow .sb { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .srow .ok { color: var(--g); font-weight: 700; } .srow .gone { color: var(--warn); font-weight: 700; }
+  .sacts { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .sacts .a { flex: none; padding: 8px 12px; text-decoration: none; text-align: center; font: inherit; font-size: 12px; font-weight: 600; border-radius: 9px; border: 1px solid var(--line2); background: var(--card2); color: var(--txt2); cursor: pointer; }
+  .sacts .a.pri { background: linear-gradient(180deg, #4ee69a, var(--g2)); color: #04110a; border-color: transparent; font-weight: 800; }
+  @media (max-width: 640px) { .srow { flex-wrap: wrap; } .sacts { width: 100%; justify-content: stretch; } .sacts .a { flex: 1; } }
+
   /* ---------- налаштування ---------- */
   .sgroup { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 16px 18px; margin-top: 16px; }
   .sgroup h3 { margin: 0 0 4px; font-size: 16px; }
@@ -251,6 +263,7 @@
 
   <div class="tabs">
     <button class="tab on" data-tab="list">🔥 Купувати <span id="buyCount"></span></button>
+    <button class="tab" data-tab="sent">✉ Вже написав <span id="sentCount"></span></button>
     <button class="tab" data-tab="feed">🆕 Усі нові <span id="feedCount"></span></button>
     <button class="tab" data-tab="pcs">🧩 Розбір ПК <span id="pcCount"></span></button>
     <button class="tab" data-tab="ledger">📒 Мої угоди <span id="ledgerCount"></span></button>
@@ -292,6 +305,14 @@
     </div>
     <div id="feedInfo" class="sub" style="margin-top:12px"></div>
     <div id="list"></div>
+  </section>
+
+  <section id="tab-sent" hidden>
+    <div class="help" style="margin-top:14px">
+      <b>Вже написав.</b> Сюди потрапляє кожне оголошення, де ви натиснули «💬 Написати». Так ви не напишете двічі тому самому
+      і не загубите розмову. Коли домовились — «✓ Купив» (перенесе в «Мої угоди»), не вийшло — «✗ Не вийшло».
+    </div>
+    <div id="sent"></div>
   </section>
 
   <section id="tab-pcs" hidden>
@@ -348,8 +369,8 @@
 
   // ---------- утиліти
   function load() {
-    try { var s = JSON.parse(localStorage.getItem(KEY)); if (s) { s.hidden = s.hidden || {}; s.ledger = s.ledger || []; s.filters = s.filters || {}; return s; } } catch (e) {}
-    return { hidden: {}, ledger: [], filters: {} };
+    try { var s = JSON.parse(localStorage.getItem(KEY)); if (s) { s.hidden = s.hidden || {}; s.ledger = s.ledger || []; s.filters = s.filters || {}; s.contacted = s.contacted || {}; return s; } } catch (e) {}
+    return { hidden: {}, ledger: [], filters: {}, contacted: {} };
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -554,6 +575,7 @@
         '<div class="why">' + esc(whyLine(d)) + '</div>' +
         (d.warnings ? '<div class="w">⚠ ' + esc(d.warnings) + '</div>' : '') +
         '<div class="m">📍 ' + esc(d.city) + ' · 🕒 ' + postedAt(d.created) + '</div>' +
+        sentNote(d) +
         '<details class="more"><summary>Детальніше</summary><div>' +
           'Ринкова ціна: <b>' + uah(it.median) + ' грн</b>' + (it.newPrice ? ' · новий від ' + uah(it.newPrice) : '') + '<br>' +
           'Торгуйтесь від <b>' + uah(d.offer) + '</b>, максимум ' + uah(it.maxBuy) + ' грн<br>' +
@@ -563,7 +585,7 @@
         '</div></details>' +
       '</div>' +
       '<div class="acts">' +
-        '<button class="a pri" data-act="msg" title="Скопіювати повідомлення продавцю і відкрити оголошення">💬 Написати</button>' +
+        '<button class="a pri" data-act="msg" title="Скопіювати повідомлення продавцю і відкрити оголошення">' + (state.contacted[d.id] ? '✉ Ще раз' : '💬 Написати') + '</button>' +
         '<button class="a" data-act="buy">' + (inLedger ? 'В журналі' : '✓ Купив') + '</button>' +
         '<button class="a x" data-act="hide" title="' + (state.hidden[d.id] ? 'Повернути' : 'Сховати') + '">' + (state.hidden[d.id] ? '↺' : '✕') + '</button>' +
       '</div></div>';
@@ -646,11 +668,12 @@
         '<div class="earn' + (d.isFlip ? '' : ' low') + '"><span class="lbl">Заробіток</span><span class="val">+' + uah(d.profit) + ' грн</span></div>' +
         (d.warnings ? '<div class="w">⚠ ' + esc(d.warnings) + '</div>' : '') +
         '<div class="m">📍 ' + esc(d.city) + ' · 🕒 ' + postedAt(d.created) + '</div>' +
+        sentNote(d) +
         '<details class="more"><summary>З чого складається</summary><div>' + parts + '<br>Решта деталей ≈ ' + uah(d.rest) +
           '<br>Торгуйтесь від <b>' + uah(d.offer) + '</b> · ROI ' + d.roi + '%</div></details>' +
       '</div>' +
       '<div class="acts">' +
-        '<button class="a pri" data-act="msg">💬 Написати</button>' +
+        '<button class="a pri" data-act="msg">' + (state.contacted[d.id] ? '✉ Ще раз' : '💬 Написати') + '</button>' +
         '<button class="a" data-act="buy">' + (inLedger ? 'В журналі' : '✓ Купив') + '</button>' +
         '<button class="a x" data-act="hide">' + (state.hidden[d.id] ? '↺' : '✕') + '</button>' +
       '</div></div>';
@@ -677,13 +700,10 @@
     if (act === 'msg') {
       var text = sellerMessage(d);
       copy(text); window.open(d.url, '_blank', 'noopener');
-      toast('Повідомлення скопійовано, вставте його в чат продавцю (Ctrl+V)');
+      markContacted(d);
+      toast('Повідомлення скопійовано, вставте його в чат продавцю (Ctrl+V). Оголошення — у «Вже написав».');
     } else if (act === 'buy') {
-      if (state.ledger.some(function (l) { return l.id === d.id; })) { switchTab('ledger'); return; }
-      var price = askNumber('За скільки купили «' + d.title + '»?', d.offer || d.price);
-      if (price == null) return;
-      state.ledger.unshift({ id: d.id, item: d.item, title: d.title, url: d.url, buy: price, expected: d.sale, boughtAt: new Date().toISOString(), sold: null, soldAt: null, extra: 0 });
-      save(); renderList(); renderPcs(); renderLedger(); toast('Додано в «Мої угоди»');
+      buyDeal(d);
     } else if (act === 'hide') {
       if (state.hidden[d.id]) delete state.hidden[d.id]; else state.hidden[d.id] = 1;
       save(); renderList(); renderPcs();
@@ -691,6 +711,60 @@
   }
   $('list').addEventListener('click', onCardClick);
   $('pcs').addEventListener('click', onCardClick);
+
+  // ---------- "Вже написав": кому писали, щоб не писати двічі і не загубити розмову
+  function sentNote(d) {
+    var c = state.contacted[d.id];
+    return c ? '<div class="sentnote">✉ Ви писали ' + ago(c.at) + '</div>' : '';
+  }
+  function markContacted(d) {
+    var c = state.contacted[d.id] || {};
+    state.contacted[d.id] = { at: new Date().toISOString(), times: (c.times || 0) + 1,
+      item: d.item, title: d.title, url: d.url, photo: d.photo, city: d.city, price: d.price, profit: d.profit, sale: d.sale, offer: d.offer };
+    save(); renderList(); renderPcs(); renderSent();
+  }
+  function buyDeal(d) {
+    if (state.ledger.some(function (l) { return l.id === d.id; })) { switchTab('ledger'); return; }
+    var price = askNumber('За скільки купили «' + d.title + '»?', d.offer || d.price);
+    if (price == null) return;
+    state.ledger.unshift({ id: d.id, item: d.item, title: d.title, url: d.url, buy: price, expected: d.sale, boughtAt: new Date().toISOString(), sold: null, soldAt: null, extra: 0 });
+    delete state.contacted[d.id];
+    save(); renderList(); renderPcs(); renderLedger(); renderSent(); toast('Додано в «Мої угоди»');
+  }
+  function renderSent() {
+    var ids = Object.keys(state.contacted).sort(function (a, b) { return new Date(state.contacted[b].at) - new Date(state.contacted[a].at); });
+    $('sentCount').textContent = ids.length ? '(' + ids.length + ')' : '';
+    if (!ids.length) { $('sent').innerHTML = '<div class="none">Поки порожньо. Натисніть «💬 Написати» на картці — оголошення з\'явиться тут.</div>'; return; }
+    $('sent').innerHTML = '<div class="slist">' + ids.map(function (id) {
+      var c = state.contacted[id], d = BYID[id];
+      var live = d
+        ? '<span class="ok">● активне</span>' + (d.price !== c.price ? ' · ціна змінилась: <b>' + uah(c.price) + ' → ' + uah(d.price) + '</b>' : '') +
+          ' · заробіток <b class="pos">+' + uah(d.profit) + '</b>'
+        : '<span class="gone">● немає в останньому скані — можливо, вже продано</span>';
+      var price = d ? d.price : c.price;
+      return '<div class="srow" data-sid="' + esc(id) + '">' +
+        (c.photo ? '<img src="' + esc(c.photo) + '" loading="lazy" alt="">' : '<img alt="">') +
+        '<div class="sb">' +
+          '<div class="it">' + esc(c.item) + '</div>' +
+          '<a class="t" href="' + esc(c.url) + '" target="_blank" rel="noopener">' + esc(c.title) + '</a>' +
+          '<div class="m">' + uah(price) + ' грн · ' + esc(c.city || '') + ' · ви писали ' + ago(c.at) + (c.times > 1 ? ' (' + c.times + ' рази)' : '') +
+            (c.offer ? ' · пропонували ' + uah(c.offer) : '') + '</div>' +
+          '<div class="m">' + live + '</div>' +
+        '</div>' +
+        '<div class="sacts">' +
+          '<a class="a" href="' + esc(c.url) + '" target="_blank" rel="noopener">Відкрити</a>' +
+          (d ? '<button class="a" data-s="again">✉ Ще раз</button><button class="a pri" data-s="buy">✓ Купив</button>' : '') +
+          '<button class="a" data-s="drop">✗ Не вийшло</button>' +
+        '</div></div>';
+    }).join('') + '</div>';
+  }
+  $('sent').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-s]'); if (!b) return;
+    var id = b.closest('.srow').getAttribute('data-sid'), d = BYID[id], a = b.getAttribute('data-s');
+    if (a === 'drop') { delete state.contacted[id]; save(); renderSent(); renderList(); renderPcs(); toast('Прибрано з «Вже написав»'); }
+    else if (a === 'buy' && d) buyDeal(d);
+    else if (a === 'again' && d) { copy(sellerMessage(d)); window.open(d.url, '_blank', 'noopener'); markContacted(d); toast('Повідомлення скопійовано ще раз'); }
+  });
 
   // ---------- повідомлення продавцю: питання залежать від категорії
   var QUESTIONS = {
@@ -828,14 +902,15 @@
   function switchTab(name) {
     document.querySelectorAll('.tab').forEach(function (t) { t.classList.toggle('on', t.getAttribute('data-tab') === name); });
     var section = name === 'feed' ? 'list' : name;
-    ['list', 'pcs', 'ledger', 'market', 'settings'].forEach(function (n) { $('tab-' + n).hidden = n !== section; });
+    ['list', 'sent', 'pcs', 'ledger', 'market', 'settings'].forEach(function (n) { $('tab-' + n).hidden = n !== section; });
     if (section === 'settings') loadSettings();
+    if (section === 'sent') renderSent();
     if (section === 'list') setMode(name);
     state.tab = name; save();
   }
   document.querySelectorAll('.tab').forEach(function (t) { t.addEventListener('click', function () { switchTab(t.getAttribute('data-tab')); }); });
 
-  renderList(); renderPcs(); renderLedger(); renderMarket();
+  renderList(); renderPcs(); renderLedger(); renderMarket(); renderSent();
   // ---------- запуск скану з сайту (GitHub Actions)
   // Сайт на github.io знає свій репозиторій з адреси: ЛОГІН.github.io/РЕПОЗИТОРІЙ/.
   var GH = (function () {
