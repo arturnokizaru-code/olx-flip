@@ -310,7 +310,8 @@
   <section id="tab-sent" hidden>
     <div class="help" style="margin-top:14px">
       <b>Вже написав.</b> Сюди потрапляє кожне оголошення, де ви натиснули «💬 Написати». Так ви не напишете двічі тому самому
-      і не загубите розмову. Коли домовились — «✓ Купив» (перенесе в «Мої угоди»), не вийшло — «✗ Не вийшло».
+      і не загубите розмову: в інших списках такі оголошення більше не показуються. Коли домовились — «✓ Купив» (перенесе в «Мої угоди»),
+      не вийшло — «✗ Не вийшло» (оголошення зникне назавжди).
     </div>
     <div id="sent"></div>
   </section>
@@ -437,7 +438,7 @@
   // Одне речення замість панелі цифр: скільки варто купити і що найкраще.
   function renderKpis() {
     var bought = {}; state.ledger.forEach(function (l) { bought[l.id] = true; });
-    var flips = ALL.filter(function (d) { return d.isFlip && !state.hidden[d.id] && !bought[d.id]; });
+    var flips = ALL.filter(function (d) { return d.isFlip && !state.hidden[d.id] && !bought[d.id] && !state.contacted[d.id]; });
     var tops = flips.filter(function (d) { return tier(d) === 'top'; });
     var best = flips.slice().sort(function (a, b) { return (b.perDay || 0) - (a.perDay || 0); })[0];
     var html;
@@ -514,7 +515,8 @@
     var hours = parseFloat($('hours').value) || 24;
     var bought = {}; state.ledger.forEach(function (l) { bought[l.id] = true; });
     return ALL.filter(function (d) {
-      if (!$('showHidden').checked && (state.hidden[d.id] || bought[d.id])) return false;
+      // Написаним продавцям — місце лише у вкладці "Вже написав".
+      if (!$('showHidden').checked && (state.hidden[d.id] || bought[d.id] || state.contacted[d.id])) return false;
       if (mode === 'feed') {
         if (!isFresh(d, hours)) return false;
         if ($('feedProfit').checked && d.profit <= 0) return false;
@@ -605,7 +607,7 @@
     renderChips();
     var list = filtered(), sort = $('sort').value, html = '';
     var feedHours = parseFloat($('hours').value) || 24;
-    var feedAll = ALL.filter(function (d) { return isFresh(d, feedHours) && !state.hidden[d.id]; });
+    var feedAll = ALL.filter(function (d) { return isFresh(d, feedHours) && !state.hidden[d.id] && !state.contacted[d.id]; });
     $('feedCount').textContent = '(' + feedAll.length + ')';
     $('feedInfo').innerHTML = mode === 'feed'
       ? 'Усі прибуткові оголошення за ' + feedHours + ' год: <b>' + list.length + '</b>. Справді вигідні позначені ✅ і 🔥.'
@@ -681,7 +683,7 @@
   function renderPcs() {
     var onlyFlip = $('pcOnlyFlip').checked, onlyTitle = $('pcOnlyTitle').checked;
     var list = PCS.filter(function (d) {
-      if (state.hidden[d.id]) return false;
+      if (state.hidden[d.id] || state.contacted[d.id]) return false;
       if (onlyFlip && !d.isFlip) return false;
       if (onlyTitle && (d.parts || []).some(function (p) { return p.src === 'опис'; })) return false;
       return true;
@@ -761,7 +763,8 @@
   $('sent').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-s]'); if (!b) return;
     var id = b.closest('.srow').getAttribute('data-sid'), d = BYID[id], a = b.getAttribute('data-s');
-    if (a === 'drop') { delete state.contacted[id]; save(); renderSent(); renderList(); renderPcs(); toast('Прибрано з «Вже написав»'); }
+    // "Не вийшло": прибираємо зі списку і ховаємо назавжди, щоб оголошення не повернулось після наступного скану.
+    if (a === 'drop') { delete state.contacted[id]; state.hidden[id] = 1; save(); renderSent(); renderList(); renderPcs(); toast('Прибрано назавжди — більше не з\'явиться'); }
     else if (a === 'buy' && d) buyDeal(d);
     else if (a === 'again' && d) { copy(sellerMessage(d)); window.open(d.url, '_blank', 'noopener'); markContacted(d); toast('Повідомлення скопійовано ще раз'); }
   });
