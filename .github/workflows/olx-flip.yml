@@ -4,8 +4,16 @@ name: OLX Flip
 
 on:
   schedule:
-    - cron: '*/20 * * * *'     # кожні 20 хвилин (GitHub іноді запускає із затримкою 5–15 хв)
-  workflow_dispatch:           # кнопка "Run workflow" для ручного запуску
+    # кожні 20 хв, але не о :00/:20/:40 — у ці хвилини GitHub перевантажений і пропускає запуски
+    - cron: '7,27,47 * * * *'
+  workflow_dispatch:           # кнопка "Сканувати зараз" на сайті або "Run workflow" на GitHub
+  push:                        # одразу після завантаження нових файлів
+    branches: [main]
+    paths:
+      - 'olx-deals.ps1'
+      - 'report-template.html'
+      - 'watchlist.json'
+      - '.github/workflows/olx-flip.yml'
 
 permissions:
   contents: read
