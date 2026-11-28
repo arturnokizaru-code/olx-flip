@@ -1,0 +1,94 @@
+# OLX Flip у хмарі: скан кожні 20 хв, сповіщення в Telegram, сайт на GitHub Pages.
+# Токен бота — у Settings > Secrets and variables > Actions (TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID).
+name: OLX Flip
+
+on:
+  schedule:
+    - cron: '*/20 * * * *'     # кожні 20 хвилин (GitHub іноді запускає із затримкою 5–15 хв)
+  workflow_dispatch:           # кнопка "Run workflow" для ручного запуску
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: olx-flip
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      # Історія цін, "вже бачив", черга дайджесту і ціни нового зберігаються між запусками в кеші.
+      - name: Restore state
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            history.json
+            seen.json
+            notify-state.json
+            newprices.json
+          key: olx-state-${{ github.run_id }}
+          restore-keys: olx-state-
+
+      - name: Kyiv time zone
+        shell: powershell
+        run: tzutil /s "FLE Standard Time"
+
+      - name: Scan OLX
+        shell: powershell
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          # Windows PowerShell 5.1 читає українські рядки правильно лише з UTF-8 BOM —
+          # веб-редактор GitHub зберігає без нього, тож додаємо перед запуском.
+          $p = Join-Path $PWD 'olx-deals.ps1'
+          [IO.File]::WriteAllText($p, [IO.File]::ReadAllText($p, [Text.Encoding]::UTF8), (New-Object Text.UTF8Encoding $true))
+          .\olx-deals.ps1 -NoOpen
+
+      - name: Save state
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            history.json
+            seen.json
+            notify-state.json
+            newprices.json
+          key: olx-state-${{ github.run_id }}
+
+      - name: Prepare site
+        shell: powershell
+        run: |
+          New-Item -ItemType Directory -Force site | Out-Null
+          Copy-Item report.html site\index.html
+          Copy-Item olx-new.html site\m.html
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: site
+          retention-days: 1
+
+  # Публікація сайту — окремо на Linux (інструменти GitHub Pages розраховані на нього).
+  publish:
+    needs: scan
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
